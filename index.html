@@ -1,2387 +1,1060 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리 반 의견 모으기 - 초등 4학년 국어 실시간 토의</title>
-  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 공현진 동계스포츠 체험학습(스키캠프)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Jua (둥글고 귀여운 제목용) & Noto Sans KR (가독성 좋은 본문용) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Firebase App & Realtime Database SDK (Compat 버전으로 단일 HTML에서 안정적 작동) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            jua: ['"Jua"', 'sans-serif'],
-            sans: ['"Noto Sans KR"', 'sans-serif'],
-          },
-          colors: {
-            pastel: {
-              yellow: '#FFF8D6',
-              yellowDark: '#FDE68A',
-              blue: '#E0F2FE',
-              blueDark: '#BAE6FD',
-              pink: '#FCE7F3',
-              pinkDark: '#FBCFE8',
-              green: '#DCFCE7',
-              greenDark: '#BBF7D0',
-              purple: '#F3E8FF',
-              cream: '#FFFCF5',
-              ink: '#334155',
-            }
-          },
-          boxShadow: {
-            'soft': '0 10px 25px -5px rgba(51, 65, 85, 0.08), 0 8px 10px -6px rgba(51, 65, 85, 0.04)',
-            'card': '0 4px 0px rgba(51, 65, 85, 0.12)',
-            'btn': '0 4px 0px rgba(0, 0, 0, 0.15)',
-          }
-        }
-      }
-    }
-  </script>
-
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- HTML2Canvas for Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #FFFCF5;
-      background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px), radial-gradient(#BAE6FD 1.5px, #FFFCF5 1.5px);
-      background-size: 40px 40px;
-      background-position: 0 0, 20px 20px;
-      color: #334155;
-      font-family: 'Noto Sans KR', sans-serif;
-      overflow-x: hidden;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
-    .font-title {
-      font-family: 'Jua', sans-serif;
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    /* 둥글고 쫀득한 버튼 효과 */
-    .cute-btn {
-      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
     }
-    .cute-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
     }
-    .cute-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0px rgba(0, 0, 0, 0.15);
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
-
-    /* 말풍선 꼬리 */
-    .speech-bubble-left::before {
-      content: "";
-      position: absolute;
-      left: -12px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-width: 10px 12px 10px 0;
-      border-style: solid;
-      border-color: transparent #ffffff transparent transparent;
+    @keyframes busMove {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(8px); }
+      100% { transform: translateX(0px); }
     }
-
-    /* 부드러운 둥실둥실 애니메이션 */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .animate-float {
-      animation: floatSlow 3.5s ease-in-out infinite;
-    }
-
-    /* 커스텀 스크롤바 */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #FFF8D6;
-      border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+    .animate-bus {
+      display: inline-block;
+      animation: busMove 1.2s infinite ease-in-out;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-  <!-- =====================================================================
-       1. 환경 설정 및 초기 변수 (교사용 비밀번호 및 Firebase 설정)
-       ===================================================================== -->
-  <script>
-    // ★ 교사 관리자 비밀번호 (필요시 아래 값을 수정하세요)
-    const TEACHER_PASSWORD = "1234";
+  <!-- 헤더 영역 -->
+  <header class="bg-gradient-to-r from-cyan-600 via-sky-700 to-indigo-900 text-white shadow-lg relative overflow-hidden">
+    <div class="absolute -right-8 -bottom-8 opacity-10 text-9xl pointer-events-none">
+      <i class="fa-solid fa-person-skiing"></i>
+    </div>
+    <div class="max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8 relative z-10">
+      <div class="flex flex-wrap items-center gap-2 text-cyan-200 text-sm font-semibold mb-2">
+        <span class="bg-cyan-500/30 px-2.5 py-0.5 rounded-full border border-cyan-300/30"><i class="fa-solid fa-school mr-1"></i>공현진초등학교</span>
+        <span>•</span>
+        <span><i class="fa-regular fa-calendar-days mr-1"></i>2026. 12. 15 (화) ~ 12. 16 (수)</span>
+        <span>•</span>
+        <span><i class="fa-solid fa-mountain mr-1"></i>알펜시아 스키장</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+        2026 동계스포츠 체험학습 <span class="text-cyan-300 text-xl sm:text-2xl font-bold">(스키캠프)</span>
+      </h1>
+      <p class="mt-2 text-sky-100 text-sm sm:text-base max-w-2xl">
+        스키캠프 세부 일정, 숙소 방 배정(방장 및 인원), 상·중·하 스키 강습 조 편성을 한눈에 확인하세요.
+      </p>
 
-    // ★ 실제 다중 기기 실시간 연동을 위한 Firebase 설정값
-    // Firebase 콘솔에서 웹 앱 생성 후 발급받은 firebaseConfig 객체를 아래에 붙여넣거나,
-    // 앱 화면 우측 상단의 [서버 연결 설정] 버튼에서 직접 입력할 수 있습니다.
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
+      <!-- 네비게이션 메인 탭 (1. 일정 / 2. 방배정 / 3. 상중하 배치) -->
+      <div class="mt-6 flex bg-black/25 p-1.5 rounded-2xl max-w-xl border border-white/20 text-xs sm:text-sm font-bold">
+        <button id="tabBtn-schedule" onclick="switchMainTab('schedule')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-sky-900 shadow-md">
+          <i class="fa-solid fa-clock"></i> 1. 일정
+        </button>
+        <button id="tabBtn-room" onclick="switchMainTab('room')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white">
+          <i class="fa-solid fa-bed"></i> 2. 방 배정
+        </button>
+        <button id="tabBtn-group" onclick="switchMainTab('group')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white">
+          <i class="fa-solid fa-person-skiing"></i> 3. 상중하 배치
+        </button>
+      </div>
+    </div>
+  </header>
 
-    // PPT 12쪽 기본 8가지 토의 주제
-    const INITIAL_TOPICS = [
-      { id: "t1", text: "1. 짝은 어떻게 바꾸면 좋을까?", icon: "🐰" },
-      { id: "t2", text: "2. 급식 먹는 순서는 어떻게 정하면 좋을까?", icon: "🐹" },
-      { id: "t3", text: "3. 우리 반의 이름은 무엇으로 할까?", icon: "🐻" },
-      { id: "t4", text: "4. 체육시간에 공평하게 팀을 나누는 방법은?", icon: "🐱" },
-      { id: "t5", text: "5. 안전한 우리 반을 만들기 위해서는 어떻게 할까?", icon: "🐰" },
-      { id: "t6", text: "6. 우리 반 친구들과 더 친해지려면 무엇을 하면 좋을까?", icon: "🐹" },
-      { id: "t7", text: "7. 학급의 날 행사에 무엇을 하면 좋을까?", icon: "🐻" },
-      { id: "t8", text: "8. 행복한 교실을 만들기 위해서 어떻게 해야 할까?", icon: "🐱" }
-    ];
-  </script>
+  <!-- 메인 콘텐트 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
 
-  <!-- 토스트 알림 컨테이너 (alert 대신 사용) -->
-  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- ================= 탭 1: 스키캠프 세부 일정 섹션 ================= -->
+    <section id="section-schedule" class="tab-section">
+      <!-- 실시간 진행 상태 배너 -->
+      <div class="bg-slate-900 text-white p-5 rounded-2xl mb-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-3 py-1 rounded-full text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            1박 2일 동계스포츠 체험학습 일정
+          </div>
+          <h2 class="text-xl font-bold">알펜시아 리조트 & 스키장 체험 일정</h2>
+          <p class="text-slate-400 text-xs mt-1" id="realtimeStatusText">체험학습 기간(12.15 ~ 12.16)에 현재 시각에 맞는 일정을 자동으로 안내합니다.</p>
+        </div>
+        <button 
+          onclick="checkCurrentSchedule()" 
+          class="bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-lg shrink-0"
+        >
+          <i class="fa-solid fa-location-dot"></i> 지금 진행 일정 확인
+        </button>
+      </div>
 
-  <!-- 커스텀 모달 컨테이너 (confirm 및 발표용 확대 화면) -->
-  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div id="modal-content" class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 md:p-10 border-4 border-amber-200 relative transform transition-all">
-      <!-- 동적 렌더링 -->
+      <!-- 일자 탭 서브 네비게이션 -->
+      <div class="flex border-b border-slate-200 mb-6 gap-2">
+        <button onclick="switchDayTab(1)" id="dayTab-1" class="day-tab-btn border-b-2 border-sky-600 text-sky-600 font-bold px-4 py-2.5 text-sm flex items-center gap-1.5">
+          <i class="fa-regular fa-calendar text-xs"></i> 1일차 (12월 15일 화)
+        </button>
+        <button onclick="switchDayTab(2)" id="dayTab-2" class="day-tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium px-4 py-2.5 text-sm flex items-center gap-1.5">
+          <i class="fa-regular fa-calendar text-xs"></i> 2일차 (12월 16일 수)
+        </button>
+      </div>
+
+      <!-- 일정 타임라인 컨테이너 -->
+      <div id="scheduleTimeline" class="relative border-l-2 border-sky-200 ml-4 sm:ml-6 space-y-5 pb-4"></div>
+
+      <!-- 안전 안내 문구 -->
+      <div class="mt-4 bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+        <span>※학생들의 안전한 체험활동을 위해 세부 일정은 상황과 환경에 맞게 조정될 수 있음.</span>
+      </div>
+    </section>
+
+    <!-- ================= 탭 2: 방 인원 및 방장 + 추가정보 섹션 ================= -->
+    <section id="section-room" class="tab-section hidden">
+      <!-- 통계 뱃지 -->
+      <div class="mb-6 flex flex-wrap gap-2 text-xs sm:text-sm font-medium">
+        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center">
+          <i class="fa-solid fa-door-closed text-sky-500 mr-2"></i>총 5개 객실 (A ~ E방)
+        </div>
+        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center">
+          <i class="fa-solid fa-users text-emerald-500 mr-2"></i>전체 학생 30명 (남 14명 / 여 16명)
+        </div>
+        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center">
+          <i class="fa-solid fa-crown text-amber-500 mr-2"></i>방별 방장 1명 지정
+        </div>
+      </div>
+
+      <!-- 검색 및 필터 파트 -->
+      <div class="bg-white rounded-2xl shadow-md p-4 sm:p-6 mb-6 border border-slate-200/80">
+        <!-- 키워드 검색바 -->
+        <div class="relative mb-4">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </div>
+          <input 
+            type="text" 
+            id="roomSearchInput" 
+            placeholder="학생 이름 또는 방(A~E) 검색 (예: 김호경, 조영민, A방...)" 
+            class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 text-slate-900 text-base rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all shadow-sm"
+            oninput="filterRooms()"
+          >
+          <button 
+            id="clearRoomSearchBtn" 
+            onclick="clearRoomSearch()" 
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+          >
+            <i class="fa-solid fa-circle-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- 태그 필터 영역 -->
+        <div class="space-y-3">
+          <!-- 성별 필터 -->
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="w-16 font-semibold text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-venus-mars text-xs"></i> 성별
+            </span>
+            <div class="flex flex-wrap gap-1.5" id="roomGenderFilterGroup">
+              <button onclick="setRoomFilter('gender', 'ALL')" data-gender="ALL" class="filter-btn active bg-slate-800 text-white px-3 py-1.5 rounded-lg font-medium text-xs transition">전체 (5실)</button>
+              <button onclick="setRoomFilter('gender', 'M')" data-gender="M" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">남학생 (A, B)</button>
+              <button onclick="setRoomFilter('gender', 'F')" data-gender="F" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">여학생 (C, D, E)</button>
+            </div>
+          </div>
+
+          <!-- 방 선택 필터 -->
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="w-16 font-semibold text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-door-open text-xs"></i> 객실
+            </span>
+            <div class="flex flex-wrap gap-1.5" id="roomCodeFilterGroup">
+              <button onclick="setRoomFilter('code', 'ALL')" data-code="ALL" class="filter-btn active bg-slate-800 text-white px-3 py-1.5 rounded-lg font-medium text-xs transition">전체</button>
+              <button onclick="setRoomFilter('code', 'A')" data-code="A" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">A방</button>
+              <button onclick="setRoomFilter('code', 'B')" data-code="B" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">B방</button>
+              <button onclick="setRoomFilter('code', 'C')" data-code="C" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">C방</button>
+              <button onclick="setRoomFilter('code', 'D')" data-code="D" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">D방</button>
+              <button onclick="setRoomFilter('code', 'E')" data-code="E" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">E방</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span class="flex items-center gap-1">
+            <i class="fa-solid fa-crown text-amber-500"></i> 왕관 뱃지가 표시된 학생이 각 방의 <b>방장</b>입니다.
+          </span>
+          <button onclick="resetRoomFilters()" class="text-slate-500 hover:text-sky-600 underline font-medium cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>필터 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 컨트롤 헤더 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+          <span>배정 객실</span>
+          <span id="roomResultCount" class="bg-sky-100 text-sky-800 text-xs px-2.5 py-0.5 rounded-full font-bold">5개 방</span>
+        </div>
+
+        <button 
+          onclick="openModal('roomModal')" 
+          class="self-end sm:self-auto inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm"
+        >
+          <i class="fa-solid fa-table"></i> 방배정 전체 표 보기 / 저장
+        </button>
+      </div>
+
+      <!-- 방 카드 컨테이너 -->
+      <div id="roomsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- 검색 결과 없을 때 -->
+      <div id="noRoomResults" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center my-6">
+        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400 text-2xl">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3 class="text-slate-700 font-bold text-lg mb-1">검색 결과가 없습니다</h3>
+        <p class="text-slate-500 text-sm mb-4">입력하신 이름에 해당하는 방 배정 정보가 없습니다.</p>
+        <button onclick="resetRoomFilters()" class="bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-sky-700 transition">
+          전체 객실 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 탭 3: 스키 상·중·하 그룹 배치 섹션 ================= -->
+    <section id="section-group" class="tab-section hidden">
+      <!-- 상단 안내 & 검색 -->
+      <div class="bg-white rounded-2xl shadow-md p-4 sm:p-6 mb-6 border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-person-skiing text-sky-600"></i> 스키 강습 조 편성 (상 · 중 · 하)
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">학생 이름을 검색하여 본인이 속한 강습 그룹(상/중/하)을 확인하세요.</p>
+          </div>
+          <button 
+            onclick="openModal('groupModal')" 
+            class="self-start sm:self-auto inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm shrink-0"
+          >
+            <i class="fa-solid fa-table"></i> 조 편성표 보기 / 저장
+          </button>
+        </div>
+
+        <!-- 검색바 -->
+        <div class="relative mb-4">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </div>
+          <input 
+            type="text" 
+            id="groupSearchInput" 
+            placeholder="학생 이름 검색 (예: 이서준, 유지은, 김소윤...)" 
+            class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 text-slate-900 text-base rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all shadow-sm"
+            oninput="renderGroups()"
+          >
+          <button 
+            id="clearGroupSearchBtn" 
+            onclick="clearGroupSearch()" 
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+          >
+            <i class="fa-solid fa-circle-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- 그룹 필터 버튼 -->
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="w-14 font-semibold text-slate-500 flex items-center gap-1">
+            <i class="fa-solid fa-layer-group text-xs"></i> 그룹
+          </span>
+          <div class="flex flex-wrap gap-1.5" id="skillGroupFilter">
+            <button onclick="setSkillFilter('ALL')" data-skill="ALL" class="skill-btn active bg-slate-800 text-white px-3.5 py-1.5 rounded-lg font-medium text-xs transition">전체 (30명)</button>
+            <button onclick="setSkillFilter('상')" data-skill="상" class="skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition">상 그룹 (9명)</button>
+            <button onclick="setSkillFilter('중')" data-skill="중" class="skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition">중 그룹 (10명)</button>
+            <button onclick="setSkillFilter('하')" data-skill="하" class="skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition">하 그룹 (11명)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 그룹 카드 리스트 -->
+      <div id="groupsContainer" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- 하단 풋터 -->
+  <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 mt-12 text-xs">
+    <div class="max-w-5xl mx-auto px-4 text-center sm:text-left sm:flex sm:justify-between sm:items-center space-y-4 sm:space-y-0">
+      <div>
+        <p class="font-bold text-slate-200 mb-1">2026 공현진 동계스포츠 체험학습 (스키캠프)</p>
+        <p class="text-slate-400">일시: 2026년 12월 15일(화) ~ 12월 16일(수) | 장소: 알펜시아 스키장</p>
+      </div>
+      <div class="text-slate-400">
+        <span>※학생들의 안전한 체험활동을 위해 세부 일정은 상황과 환경에 맞게 조정될 수 있음.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 모달 1: 방배정 전체 표 모달 -->
+  <div id="roomModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-800 text-white flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-bed text-cyan-400"></i>
+            스키캠프 객실 배정표 (A ~ E방)
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">방별 평형, 학년 구성, 인원 및 방장 안내</p>
+        </div>
+        <button onclick="closeModal('roomModal')" class="text-slate-400 hover:text-white p-2 rounded-lg text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow bg-slate-50" id="roomCaptureArea">
+        <div class="text-center mb-5 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">2026 공현진 동계스포츠 체험학습 방배정</h3>
+          <p class="text-xs text-slate-500">공현진초등학교 | 2026.12.15 ~ 12.16 | 알펜시아 리조트</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-slate-200 border-b border-slate-300 text-slate-800 font-bold">
+                <th class="p-3 border-r border-slate-300 w-16">방</th>
+                <th class="p-3 border-r border-slate-300 w-28">평형</th>
+                <th class="p-3 border-r border-slate-300 w-48">배정 구성</th>
+                <th class="p-3 border-r border-slate-300 w-16">인원</th>
+                <th class="p-3">배정 명단 (방장 표시)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-300">
+              <tr>
+                <td class="p-3 font-extrabold text-blue-700 bg-blue-50/50 border-r border-slate-300">A방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">남학생 3학년 1명 +<br>4학년 4명 + 5학년 2명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">7명</td>
+                <td class="p-3 text-left leading-relaxed">장건호, <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">김호경(방장)</span>, 이건, 손이도, 정세민, 최윤, 김건우</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-blue-700 bg-blue-50/50 border-r border-slate-300">B방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">남학생 5학년 3명 +<br>6학년 4명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">7명</td>
+                <td class="p-3 text-left leading-relaxed">이서준, 이서찬, 김민건, 이수민, 장성호, <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">조영민(방장)</span>, 최한결</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-pink-700 bg-pink-50/50 border-r border-slate-300">C방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">여학생 4학년 6명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">6명</td>
+                <td class="p-3 text-left leading-relaxed">김소윤, 남혜준, 박지안, 이승빈, 이지민, <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">최한별(방장)</span></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-pink-700 bg-pink-50/50 border-r border-slate-300">D방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">여학생 6학년 7명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">7명</td>
+                <td class="p-3 text-left leading-relaxed"><span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">이채원(방장)</span>, 남서현, 손율, 전수빈, 유하은, 이나윤, 임서진</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-pink-700 bg-pink-50/50 border-r border-slate-300">E방</td>
+                <td class="p-3 border-r border-slate-300">22평형<br><span class="text-xs text-slate-500">(5인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">여학생 5학년 3명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">3명</td>
+                <td class="p-3 text-left leading-relaxed"><span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">김차윤(방장)</span>, 유채은, 유지은</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-between items-center">
+        <p class="text-xs text-slate-500">
+          <i class="fa-solid fa-mobile-screen mr-1"></i> 이미지로 저장하여 공유할 수 있습니다.
+        </p>
+        <div class="flex space-x-2">
+          <button 
+            onclick="downloadCapture('roomCaptureArea', '공현진초_스키캠프_방배정표.png')" 
+            class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm"
+          >
+            <i class="fa-solid fa-download"></i> 이미지로 저장
+          </button>
+          <button 
+            onclick="closeModal('roomModal')" 
+            class="bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg transition"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 메인 앱 컨테이너 -->
-  <div id="app" class="flex-1 flex flex-col"></div>
+  <!-- 모달 2: 상중하 그룹 전체 표 모달 -->
+  <div id="groupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-800 text-white flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-person-skiing text-cyan-400"></i>
+            스키 강습 그룹 배치표 (상 · 중 · 하)
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">그룹별 인원 및 학생 명단</p>
+        </div>
+        <button onclick="closeModal('groupModal')" class="text-slate-400 hover:text-white p-2 rounded-lg text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
 
-  <script>
-    /* =====================================================================
-       2. 오리지널 귀여운 동물 캐릭터 SVG 에셋 (치이카와/먼작귀 감성 파스텔 동물)
-       ===================================================================== */
-    const CHARACTERS = {
-      rabbit: `
-        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
-          <!-- 귀 -->
-          <ellipse cx="42" cy="30" rx="11" ry="26" fill="#FFFFFF" stroke="#334155" stroke-width="3.5" transform="rotate(-8 42 30)"/>
-          <ellipse cx="42" cy="32" rx="5" ry="17" fill="#FBCFE8" transform="rotate(-8 42 32)"/>
-          <ellipse cx="78" cy="30" rx="11" ry="26" fill="#FFFFFF" stroke="#334155" stroke-width="3.5" transform="rotate(8 78 30)"/>
-          <ellipse cx="78" cy="32" rx="5" ry="17" fill="#FBCFE8" transform="rotate(8 78 32)"/>
-          <!-- 얼굴 -->
-          <ellipse cx="60" cy="76" rx="38" ry="32" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
-          <!-- 볼터치 -->
-          <ellipse cx="36" cy="80" rx="7" ry="4.5" fill="#F9A8D4" opacity="0.8"/>
-          <ellipse cx="84" cy="80" rx="7" ry="4.5" fill="#F9A8D4" opacity="0.8"/>
-          <!-- 눈 -->
-          <circle cx="45" cy="72" r="4.5" fill="#334155"/>
-          <circle cx="43.5" cy="70.5" r="1.5" fill="#FFFFFF"/>
-          <circle cx="75" cy="72" r="4.5" fill="#334155"/>
-          <circle cx="73.5" cy="70.5" r="1.5" fill="#FFFFFF"/>
-          <!-- 입 -->
-          <path d="M55 81 Q60 86 65 81" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-        </svg>`,
-      hamster: `
-        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
-          <!-- 귀 -->
-          <circle cx="30" cy="48" r="13" fill="#FDE68A" stroke="#334155" stroke-width="3.5"/>
-          <circle cx="30" cy="48" r="7" fill="#FBCFE8"/>
-          <circle cx="90" cy="48" r="13" fill="#FDE68A" stroke="#334155" stroke-width="3.5"/>
-          <circle cx="90" cy="48" r="7" fill="#FBCFE8"/>
-          <!-- 얼굴 -->
-          <ellipse cx="60" cy="74" rx="40" ry="34" fill="#FEF3C7" stroke="#334155" stroke-width="3.5"/>
-          <ellipse cx="60" cy="82" rx="28" ry="22" fill="#FFFFFF"/>
-          <!-- 볼터치 -->
-          <ellipse cx="34" cy="78" rx="8" ry="5" fill="#FDA4AF" opacity="0.8"/>
-          <ellipse cx="86" cy="78" rx="8" ry="5" fill="#FDA4AF" opacity="0.8"/>
-          <!-- 눈 -->
-          <circle cx="44" cy="69" r="4.5" fill="#334155"/>
-          <circle cx="42.5" cy="67.5" r="1.5" fill="#FFFFFF"/>
-          <circle cx="76" cy="69" r="4.5" fill="#334155"/>
-          <circle cx="74.5" cy="67.5" r="1.5" fill="#FFFFFF"/>
-          <!-- 코와 입 -->
-          <ellipse cx="60" cy="76" rx="3" ry="2" fill="#FB7185"/>
-          <path d="M54 81 Q60 85 66 81" fill="none" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
-        </svg>`,
-      bear: `
-        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
-          <!-- 귀 -->
-          <circle cx="30" cy="44" r="14" fill="#E7D3B8" stroke="#334155" stroke-width="3.5"/>
-          <circle cx="30" cy="44" r="7" fill="#C4A484"/>
-          <circle cx="90" cy="44" r="14" fill="#E7D3B8" stroke="#334155" stroke-width="3.5"/>
-          <circle cx="90" cy="44" r="7" fill="#C4A484"/>
-          <!-- 얼굴 -->
-          <ellipse cx="60" cy="74" rx="39" ry="33" fill="#E7D3B8" stroke="#334155" stroke-width="3.5"/>
-          <!-- 입주변 -->
-          <ellipse cx="60" cy="81" rx="15" ry="11" fill="#FFFBEB"/>
-          <!-- 볼터치 -->
-          <ellipse cx="35" cy="77" rx="7" ry="4.5" fill="#F9A8D4" opacity="0.75"/>
-          <ellipse cx="85" cy="77" rx="7" ry="4.5" fill="#F9A8D4" opacity="0.75"/>
-          <!-- 눈 -->
-          <circle cx="44" cy="69" r="4.2" fill="#334155"/>
-          <circle cx="76" cy="69" r="4.2" fill="#334155"/>
-          <!-- 코와 입 -->
-          <ellipse cx="60" cy="77" rx="4" ry="2.8" fill="#334155"/>
-          <path d="M55 83 Q60 87 65 83" fill="none" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
-        </svg>`,
-      cat: `
-        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
-          <!-- 귀 -->
-          <polygon points="24,62 32,28 54,48" fill="#E0F2FE" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
-          <polygon points="96,62 88,28 66,48" fill="#E0F2FE" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
-          <!-- 얼굴 -->
-          <ellipse cx="60" cy="75" rx="38" ry="31" fill="#F0F9FF" stroke="#334155" stroke-width="3.5"/>
-          <!-- 수염 -->
-          <line x1="20" y1="73" x2="30" y2="75" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="20" y1="81" x2="30" y2="80" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="100" y1="73" x2="90" y2="75" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="100" y1="81" x2="90" y2="80" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- 볼터치 -->
-          <ellipse cx="36" cy="79" rx="6.5" ry="4" fill="#F9A8D4" opacity="0.8"/>
-          <ellipse cx="84" cy="79" rx="6.5" ry="4" fill="#F9A8D4" opacity="0.8"/>
-          <!-- 눈 -->
-          <circle cx="45" cy="71" r="4.5" fill="#334155"/>
-          <circle cx="43.5" cy="69.5" r="1.5" fill="#FFFFFF"/>
-          <circle cx="75" cy="71" r="4.5" fill="#334155"/>
-          <circle cx="73.5" cy="69.5" r="1.5" fill="#FFFFFF"/>
-          <!-- 입 -->
-          <path d="M53 80 Q56.5 84 60 80 Q63.5 84 67 80" fill="none" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
-        </svg>`
-    };
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow bg-slate-50" id="groupCaptureArea">
+        <div class="text-center mb-5 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">2026 공현진 스키캠프 강습 그룹 배치</h3>
+          <p class="text-xs text-slate-500">공현진초등학교 | 총 30명 (상 9명 / 중 10명 / 하 11명)</p>
+        </div>
 
-    /* =====================================================================
-       3. 전역 상태 및 실시간 데이터베이스 어댑터 (Firebase + 로컬 폴백)
-       ===================================================================== */
-    const state = {
-      role: null, // 'teacher' | 'student' | null
-      roomCode: '',
-      studentId: '',
-      studentName: '',
-      studentAvatar: 'rabbit',
-      isFirebaseConnected: false,
-      firebaseConfig: null,
-      dbRef: null,
-      timerInterval: null,
-      localRemainingSec: 30,
-      
-      // 서버와 실시간 동기화되는 수업 데이터 모델
-      roomData: null
-    };
+        <div class="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead>
+              <tr class="bg-sky-900 text-white font-bold">
+                <th class="p-3 border-r border-sky-800 w-24">그룹</th>
+                <th class="p-3 border-r border-sky-800 w-20">인원</th>
+                <th class="p-3">학생 명단</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-300">
+              <tr>
+                <td class="p-4 font-extrabold text-sky-700 bg-sky-50 border-r border-slate-300 text-base">상</td>
+                <td class="p-4 border-r border-slate-300 font-bold">9명</td>
+                <td class="p-4 text-left leading-relaxed font-medium text-slate-800">이서준, 이서찬, 임서진, 최한결, 남서현, 손율, 조영민, 최한별, 남혜준</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-extrabold text-emerald-700 bg-emerald-50 border-r border-slate-300 text-base">중</td>
+                <td class="p-4 border-r border-slate-300 font-bold">10명</td>
+                <td class="p-4 text-left leading-relaxed font-medium text-slate-800">유지은, 장성호, 김건우, 김민건, 최 윤, 전수빈, 이나윤, 유하은, 김차윤, 유채은</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-extrabold text-amber-700 bg-amber-50 border-r border-slate-300 text-base">하</td>
+                <td class="p-4 border-r border-slate-300 font-bold">11명</td>
+                <td class="p-4 text-left leading-relaxed font-medium text-slate-800">장건호, 이채원, 이수민, 이지민, 김호경, 김소윤, 손이도, 정세민, 이건, 박지안, 이승빈</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-    // 기본 수업 초기 데이터 구조 생성
-    function createInitialRoomData(code) {
-      return {
-        meta: {
-          code: code,
-          createdAt: Date.now(),
-          status: 'active', // 'active' | 'ended'
-          // 전체 단계: 1(주제선정), 2(원인과영향), 3(의견정리), 4(마무리)
-          step: 1,
-          // 세부 단계:
-          // Step 1: 'criteria'(기준안내) -> 'vote'(투표중) -> 'result'(투표결과) -> 'reason'(토의이유작성)
-          // Step 2: 'criteria'(기준안내) -> 'cause'(원인작성) -> 'effect'(영향작성)
-          // Step 3: 'criteria'(기준안내) -> 'pickFinal'(공동1위시 선택) -> 'opinion'(의견작성)
-          // Step 4: 'summary'(전체정리 및 성찰)
-          subStep: 'criteria',
-          voteDuration: 30,
-          voteEndTime: 0,
-          isVotingOpen: false,
-          currentRound: 1,
-          // 현재 다룰 주제 ID (Step 1 결과 또는 Step 2 순회용)
-          activeTopicId: null,
-          // Step 1에서 공동 1위 발생 시 후보 ID 배열
-          tieCandidates: [],
-          // Step 2에서 현재 살펴보는 순위 인덱스 (0부터 시작)
-          step2TopicIndex: 0
-        },
-        students: {}, // { studentId: { name, avatar, joinedAt } }
-        // 8개 주제 상태 및 결과
-        topics: {
-          t1: { id: "t1", text: "1. 짝은 어떻게 바꾸면 좋을까?", icon: "🐰", rank: null, votesCount: 0, selectedRound: null },
-          t2: { id: "t2", text: "2. 급식 먹는 순서는 어떻게 정하면 좋을까?", icon: "🐹", rank: null, votesCount: 0, selectedRound: null },
-          t3: { id: "t3", text: "3. 우리 반의 이름은 무엇으로 할까?", icon: "🐻", rank: null, votesCount: 0, selectedRound: null },
-          t4: { id: "t4", text: "4. 체육시간에 공평하게 팀을 나누는 방법은?", icon: "🐱", rank: null, votesCount: 0, selectedRound: null },
-          t5: { id: "t5", text: "5. 안전한 우리 반을 만들기 위해서는 어떻게 할까?", icon: "🐰", rank: null, votesCount: 0, selectedRound: null },
-          t6: { id: "t6", text: "6. 우리 반 친구들과 더 친해지려면 무엇을 하면 좋을까?", icon: "🐹", rank: null, votesCount: 0, selectedRound: null },
-          t7: { id: "t7", text: "7. 학급의 날 행사에 무엇을 하면 좋을까?", icon: "🐻", rank: null, votesCount: 0, selectedRound: null },
-          t8: { id: "t8", text: "8. 행복한 교실을 만들기 위해서 어떻게 해야 할까?", icon: "🐱", rank: null, votesCount: 0, selectedRound: null }
-        },
-        // 현재 라운드 투표 내역: { studentId: topicId }
-        currentVotes: {},
-        // 주제별 토의해야 하는 이유: { topicId: { pushId: { studentId, studentName, avatar, text, createdAt } } }
-        reasons: {},
-        // 활동 2 - 원인: { topicId: { pushId: { studentId, studentName, avatar, text, createdAt } } }
-        causes: {},
-        // 활동 2 - 영향: { topicId: { pushId: { studentId, studentName, avatar, text, createdAt } } }
-        effects: {},
-        // 활동 3 - 최종 의견: { pushId: { studentId, studentName, avatar, opinion, reason, createdAt } }
-        finalOpinions: {},
-        // 활동 4 - 배움 성찰: { pushId: { studentId, studentName, avatar, learned, realized, felt, createdAt } }
-        reflections: {}
-      };
-    }
-
-    // Firebase 초기화 시도
-    function initDatabaseConnection() {
-      const savedConfigStr = localStorage.getItem('korean_discussion_firebase_config');
-      let config = DEFAULT_FIREBASE_CONFIG;
-      if (savedConfigStr) {
-        try {
-          config = JSON.parse(savedConfigStr);
-        } catch (e) {
-          console.error("저장된 Firebase 설정 파싱 오류", e);
-        }
-      }
-
-      if (config && config.apiKey && config.databaseURL) {
-        try {
-          if (!firebase.apps.length) {
-            firebase.initializeApp(config);
-          }
-          state.firebaseConfig = config;
-          state.isFirebaseConnected = true;
-          console.log("✅ Firebase 실시간 데이터베이스 연결 준비 완료");
-        } catch (err) {
-          console.error("Firebase 초기화 실패:", err);
-          state.isFirebaseConnected = false;
-        }
-      } else {
-        state.isFirebaseConnected = false;
-      }
-    }
-
-    // 특정 방(수업 코드) 구독 시작
-    function subscribeToRoom(roomCode, onReady) {
-      const cleanCode = roomCode.trim().toUpperCase();
-      state.roomCode = cleanCode;
-
-      if (state.isFirebaseConnected) {
-        const db = firebase.database();
-        state.dbRef = db.ref(`rooms/${cleanCode}`);
-
-        // 최초 데이터 확인 및 생성
-        state.dbRef.once('value', (snapshot) => {
-          if (!snapshot.exists()) {
-            const initial = createInitialRoomData(cleanCode);
-            state.dbRef.set(initial);
-          }
-        });
-
-        // 실시간 리스너 부착
-        state.dbRef.on('value', (snapshot) => {
-          const val = snapshot.val();
-          if (val) {
-            // Firebase는 빈 객체를 생략하므로 기본 키 보정
-            state.roomData = normalizeRoomData(val, cleanCode);
-            handleDataUpdated();
-            if (onReady) {
-              onReady();
-              onReady = null;
-            }
-          }
-        });
-      } else {
-        // Firebase 미설정 시: 동일 브라우저 내 탭 간 실시간 동기화(storage 이벤트) + 로컬 데모 모드 작동
-        const storageKey = `local_room_${cleanCode}`;
-        let existing = localStorage.getItem(storageKey);
-        if (!existing) {
-          const initial = createInitialRoomData(cleanCode);
-          localStorage.setItem(storageKey, JSON.stringify(initial));
-          state.roomData = initial;
-        } else {
-          state.roomData = normalizeRoomData(JSON.parse(existing), cleanCode);
-        }
-
-        window.addEventListener('storage', (e) => {
-          if (e.key === storageKey && e.newValue) {
-            state.roomData = normalizeRoomData(JSON.parse(e.newValue), cleanCode);
-            handleDataUpdated();
-          }
-        });
-
-        handleDataUpdated();
-        if (onReady) onReady();
-      }
-    }
-
-    // Firebase에서 빈 객체가 null로 오는 현상 방지
-    function normalizeRoomData(data, code) {
-      const base = createInitialRoomData(code);
-      return {
-        meta: { ...base.meta, ...(data.meta || {}) },
-        students: data.students || {},
-        topics: { ...base.topics, ...(data.topics || {}) },
-        currentVotes: data.currentVotes || {},
-        reasons: data.reasons || {},
-        causes: data.causes || {},
-        effects: data.effects || {},
-        finalOpinions: data.finalOpinions || {},
-        reflections: data.reflections || {}
-      };
-    }
-
-    // 데이터 업데이트 헬퍼 (경로별 업데이트)
-    function updateRoomPath(path, value) {
-      if (state.isFirebaseConnected && state.dbRef) {
-        if (path === '') {
-          state.dbRef.set(value);
-        } else {
-          state.dbRef.child(path).set(value);
-        }
-      } else {
-        // 로컬 저장소 업데이트
-        const storageKey = `local_room_${state.roomCode}`;
-        if (path === '') {
-          state.roomData = normalizeRoomData(value, state.roomCode);
-        } else {
-          setNestedValue(state.roomData, path.split('/'), value);
-        }
-        localStorage.setItem(storageKey, JSON.stringify(state.roomData));
-        handleDataUpdated();
-      }
-    }
-
-    // 리스트 항목 추가 헬퍼 (고유 ID 생성)
-    function pushRoomItem(path, itemObj) {
-      const itemId = 'item_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
-      updateRoomPath(`${path}/${itemId}`, itemObj);
-      return itemId;
-    }
-
-    function setNestedValue(obj, keys, val) {
-      let curr = obj;
-      for (let i = 0; i < keys.length - 1; i++) {
-        if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') {
-          curr[keys[i]] = {};
-        }
-        curr = curr[keys[i]];
-      }
-      if (val === null) {
-        delete curr[keys[keys.length - 1]];
-      } else {
-        curr[keys[keys.length - 1]] = val;
-      }
-    }
-
-    // 데이터 변경 시 타이머 체크 및 UI 리렌더링
-    function handleDataUpdated() {
-      syncVoteTimer();
-      renderApp();
-    }
-
-    /* =====================================================================
-       4. 투표 타이머 동기화 및 자동 마감 로직
-       ===================================================================== */
-    function syncVoteTimer() {
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
-
-      if (!state.roomData || !state.roomData.meta.isVotingOpen) {
-        state.localRemainingSec = 0;
-        return;
-      }
-
-      const updateTick = () => {
-        const now = Date.now();
-        const end = state.roomData.meta.voteEndTime || now;
-        const diff = Math.max(0, Math.ceil((end - now) / 1000));
-        state.localRemainingSec = diff;
-
-        const timerEl = document.getElementById('vote-timer-display');
-        if (timerEl) {
-          timerEl.textContent = `${diff}초`;
-          if (diff <= 5) {
-            timerEl.classList.add('text-rose-600', 'animate-pulse');
-          }
-        }
-
-        // 시간이 0초가 되면 교사 클라이언트에서 자동으로 투표 마감 처리
-        if (diff <= 0) {
-          clearInterval(state.timerInterval);
-          state.timerInterval = null;
-          if (state.role === 'teacher' && state.roomData.meta.isVotingOpen) {
-            finishVotingRound();
-          }
-        }
-      };
-
-      updateTick();
-      state.timerInterval = setInterval(updateTick, 500);
-    }
-
-    /* =====================================================================
-       5. 유틸리티 함수 (알림, 모달, 임시저장, CSV 다운로드)
-       ===================================================================== */
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-sky-600 text-white border-sky-300',
-        success: 'bg-emerald-600 text-white border-emerald-300',
-        warning: 'bg-amber-500 text-white border-amber-200',
-        error: 'bg-rose-600 text-white border-rose-300'
-      };
-      toast.className = `${colors[type] || colors.info} px-5 py-3 rounded-2xl shadow-lg border-2 font-bold text-sm md:text-base flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-
-    function openModal(htmlContent) {
-      const overlay = document.getElementById('modal-overlay');
-      const content = document.getElementById('modal-content');
-      content.innerHTML = htmlContent;
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function closeModal() {
-      const overlay = document.getElementById('modal-overlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    }
-
-    // 발표용 학생 답변 확대 모달
-    function openPresentationModal(studentName, avatarKey, badgeText, mainText, subText = null) {
-      const charSvg = CHARACTERS[avatarKey] || CHARACTERS.rabbit;
-      openModal(`
-        <div class="flex flex-col items-center text-center">
-          <div class="w-full flex justify-between items-center mb-4">
-            <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-sm md:text-base">
-              📢 친구의 생각 발표하기 · ${badgeText}
-            </span>
-            <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
-              <i data-lucide="x" class="w-7 h-7"></i>
-            </button>
-          </div>
-          
-          <div class="flex items-center gap-4 bg-pastel-yellow px-6 py-3 rounded-3xl border-2 border-amber-200 mb-6">
-            <div class="w-16 h-16">${charSvg}</div>
-            <div class="text-left">
-              <div class="text-xs text-slate-500 font-bold">발표자</div>
-              <div class="font-title text-2xl md:text-3xl text-slate-800">${escapeHtml(studentName)}</div>
-            </div>
-          </div>
-
-          <div class="w-full bg-slate-50 rounded-3xl p-6 md:p-10 border-2 border-slate-200 shadow-inner mb-6">
-            <p class="text-2xl md:text-4xl font-bold text-slate-800 leading-relaxed break-keep">
-              "${escapeHtml(mainText)}"
-            </p>
-            ${subText ? `
-              <div class="mt-6 pt-6 border-t-2 border-dashed border-slate-200">
-                <span class="inline-block px-3 py-1 bg-sky-100 text-sky-800 rounded-xl font-bold text-base md:text-lg mb-2">그 이유는요!</span>
-                <p class="text-xl md:text-3xl font-bold text-sky-900 leading-relaxed break-keep">
-                  "${escapeHtml(subText)}"
-                </p>
-              </div>
-            ` : ''}
-          </div>
-
-          <button onclick="closeModal()" class="cute-btn px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-xl shadow-btn flex items-center gap-2">
-            <i data-lucide="check-circle" class="w-6 h-6"></i> 발표 마치고 돌아가기
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-between items-center">
+        <p class="text-xs text-slate-500">
+          <i class="fa-solid fa-mobile-screen mr-1"></i> 이미지로 저장하여 공유할 수 있습니다.
+        </p>
+        <div class="flex space-x-2">
+          <button 
+            onclick="downloadCapture('groupCaptureArea', '공현진초_스키캠프_상중하배치표.png')" 
+            class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm"
+          >
+            <i class="fa-solid fa-download"></i> 이미지로 저장
+          </button>
+          <button 
+            onclick="closeModal('groupModal')" 
+            class="bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg transition"
+          >
+            닫기
           </button>
         </div>
-      `);
-    }
+      </div>
+    </div>
+  </div>
 
-    // 학생 입력창 임시 저장 (새로고침/리렌더링 시 작성 중인 내용 보존)
-    function saveDraft(key, val) {
-      sessionStorage.setItem(`draft_${state.roomCode}_${key}`, val);
-    }
-    function getDraft(key) {
-      return sessionStorage.getItem(`draft_${state.roomCode}_${key}`) || '';
-    }
-    function clearDraft(key) {
-      sessionStorage.removeItem(`draft_${state.roomCode}_${key}`);
-    }
+  <!-- 토스트 알림 메시지 -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2 text-xs">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-base"></i>
+    <span id="toastMsg">알림 메시지</span>
+  </div>
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
+  <script>
+    // 1. 스키캠프 세부 일정 데이터 (1일차: 12/15 화, 2일차: 12/16 수)
+    const scheduleData = {
+      1: [
+        { time: "08:50 - 09:00", start: "08:50", duration: "10분", title: "출발 준비, 인원 점검, 안전교육", note: "학교", icon: "fa-clipboard-check", type: "prep" },
+        { time: "09:00 - 10:30", start: "09:00", duration: "1시간 30분", title: "체험학습 장소로 출발 및 도착, 활동 준비", note: "알펜시아 스키장", icon: "fa-bus", type: "move" },
+        { time: "10:30 - 12:30", start: "10:30", duration: "2시간", title: "장비수령, 안내, 짐 정리, 안전교육", note: "알펜시아", icon: "fa-helmet-safety", type: "prep" },
+        { time: "12:30 - 13:30", start: "12:30", duration: "1시간", title: "점심식사", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "13:30 - 16:30", start: "13:30", duration: "3시간", title: "스키 기본 기능 익히기 및 리프트 활용하기", note: "슬로프", icon: "fa-person-skiing", type: "ski" },
+        { time: "16:30 - 17:30", start: "16:30", duration: "1시간", title: "장비 반납, 숙소 체크인, 옷 갈아입기, 휴식", note: "", icon: "fa-hotel", type: "rest" },
+        { time: "17:30 - 18:30", start: "17:30", duration: "1시간", title: "저녁식사", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "18:30 - 19:00", start: "18:30", duration: "30분", title: "체험활동 내용 정리하기", note: "", icon: "fa-book-open", type: "prep" },
+        { time: "19:00 - 20:00", start: "19:00", duration: "1시간", title: "세안 및 개인 정비", note: "", icon: "fa-shower", type: "rest" },
+        { time: "20:00 - 23:00", start: "20:00", duration: "3시간", title: "자유시간 및 취침", note: "숙소", icon: "fa-bed", type: "rest" }
+      ],
+      2: [
+        { time: "06:00 - 07:00", start: "06:00", duration: "60분", title: "기상, 세안 및 학생 건강 확인", note: "", icon: "fa-sun", type: "prep" },
+        { time: "07:00 - 08:30", start: "07:00", duration: "1시간 30분", title: "아침식사 및 짐정리", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "08:30 - 09:00", start: "08:30", duration: "30분", title: "스키 장비 착용 및 준비", note: "숙소", icon: "fa-helmet-safety", type: "prep" },
+        { time: "09:00 - 12:00", start: "09:00", duration: "3시간", title: "역량에 맞게 코스를 선택하여 스키 타기", note: "슬로프", icon: "fa-person-skiing", type: "ski" },
+        { time: "12:00 - 13:00", start: "12:00", duration: "1시간", title: "점심식사", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "13:00 - 14:00", start: "13:00", duration: "1시간", title: "장비 반납 및 짐정리", note: "", icon: "fa-suitcase-rolling", type: "prep" },
+        { time: "14:00 - 15:30", start: "14:00", duration: "1시간 30분", title: "학교로 출발 및 도착", note: "학교", icon: "fa-bus", type: "move" }
+      ]
+    };
 
-    /* =====================================================================
-       6. 핵심 수업 진행 비즈니스 로직 (교사용 제어)
-       ===================================================================== */
-    // 선정된 주제 목록을 순위(rank) 순으로 반환
-    function getRankedTopics() {
-      if (!state.roomData) return [];
-      const all = Object.values(state.roomData.topics);
-      return all
-        .filter(t => t.rank !== null && t.rank !== undefined)
-        .sort((a, b) => a.rank - b.rank);
-    }
-
-    // 아직 순위가 정해지지 않은 남은 주제 목록 반환
-    function getRemainingTopics() {
-      if (!state.roomData) return [];
-      const all = Object.values(state.roomData.topics);
-      return all
-        .filter(t => t.rank === null || t.rank === undefined)
-        .sort((a, b) => a.id.localeCompare(b.id));
-    }
-
-    // 활동 1: 투표 시작
-    function startVotingRound() {
-      const remaining = getRemainingTopics();
-      if (remaining.length === 0) {
-        showToast("모든 주제의 순위가 이미 결정되었습니다!", "warning");
-        return;
+    // 2. 방 배정 데이터 (A, B, C, D, E)
+    const roomData = [
+      {
+        code: "A",
+        roomName: "A방",
+        roomSize: "33평형 (7인기준)",
+        gender: "M",
+        genderLabel: "남학생",
+        composition: "남학생 3학년 1명 + 4학년 4명 + 5학년 2명",
+        count: 7,
+        leader: "김호경",
+        members: ["장건호", "김호경", "이건", "손이도", "정세민", "최윤", "김건우"],
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-200",
+        accentBorder: "border-t-4 border-t-blue-500"
+      },
+      {
+        code: "B",
+        roomName: "B방",
+        roomSize: "33평형 (7인기준)",
+        gender: "M",
+        genderLabel: "남학생",
+        composition: "남학생 5학년 3명 + 6학년 4명",
+        count: 7,
+        leader: "조영민",
+        members: ["이서준", "이서찬", "김민건", "이수민", "장성호", "조영민", "최한결"],
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-200",
+        accentBorder: "border-t-4 border-t-blue-500"
+      },
+      {
+        code: "C",
+        roomName: "C방",
+        roomSize: "33평형 (7인기준)",
+        gender: "F",
+        genderLabel: "여학생",
+        composition: "여학생 4학년 6명",
+        count: 6,
+        leader: "최한별",
+        members: ["김소윤", "남혜준", "박지안", "이승빈", "이지민", "최한별"],
+        badgeBg: "bg-pink-100 text-pink-800 border-pink-200",
+        accentBorder: "border-t-4 border-t-pink-500"
+      },
+      {
+        code: "D",
+        roomName: "D방",
+        roomSize: "33평형 (7인기준)",
+        gender: "F",
+        genderLabel: "여학생",
+        composition: "여학생 6학년 7명",
+        count: 7,
+        leader: "이채원",
+        members: ["이채원", "남서현", "손율", "전수빈", "유하은", "이나윤", "임서진"],
+        badgeBg: "bg-pink-100 text-pink-800 border-pink-200",
+        accentBorder: "border-t-4 border-t-pink-500"
+      },
+      {
+        code: "E",
+        roomName: "E방",
+        roomSize: "22평형 (5인기준)",
+        gender: "F",
+        genderLabel: "여학생",
+        composition: "여학생 5학년 3명",
+        count: 3,
+        leader: "김차윤",
+        members: ["김차윤", "유채은", "유지은"],
+        badgeBg: "bg-pink-100 text-pink-800 border-pink-200",
+        accentBorder: "border-t-4 border-t-pink-500"
       }
+    ];
 
-      const durationInput = document.getElementById('vote-duration-input');
-      const duration = durationInput ? Math.max(5, Math.min(300, parseInt(durationInput.value) || 30)) : (state.roomData.meta.voteDuration || 30);
+    // 3. 스키 상·중·하 그룹 데이터 (기준 제외, 그룹과 학생 명단만 구성)
+    const skiGroupData = [
+      {
+        level: "상",
+        title: "상 그룹",
+        count: 9,
+        themeBg: "bg-sky-50 border-sky-200",
+        badgeClass: "bg-sky-600 text-white",
+        chipBorder: "border-sky-200 hover:border-sky-400",
+        members: ["이서준", "이서찬", "임서진", "최한결", "남서현", "손율", "조영민", "최한별", "남혜준"]
+      },
+      {
+        level: "중",
+        title: "중 그룹",
+        count: 10,
+        themeBg: "bg-emerald-50 border-emerald-200",
+        badgeClass: "bg-emerald-600 text-white",
+        chipBorder: "border-emerald-200 hover:border-emerald-400",
+        members: ["유지은", "장성호", "김건우", "김민건", "최 윤", "전수빈", "이나윤", "유하은", "김차윤", "유채은"]
+      },
+      {
+        level: "하",
+        title: "하 그룹",
+        count: 11,
+        themeBg: "bg-amber-50 border-amber-200",
+        badgeClass: "bg-amber-600 text-white",
+        chipBorder: "border-amber-200 hover:border-amber-400",
+        members: ["장건호", "이채원", "이수민", "이지민", "김호경", "김소윤", "손이도", "정세민", "이건", "박지안", "이승빈"]
+      }
+    ];
 
-      updateRoomPath('currentVotes', {});
-      updateRoomPath('meta', {
-        ...state.roomData.meta,
-        step: 1,
-        subStep: 'vote',
-        voteDuration: duration,
-        voteEndTime: Date.now() + duration * 1000,
-        isVotingOpen: true,
-        tieCandidates: []
-      });
-      showToast(`투표가 시작되었습니다! (${duration}초)`, "success");
-    }
+    // 상태 변수
+    let activeMainTab = 'schedule';
+    let activeDayTab = 1;
+    let roomFilters = { gender: 'ALL', code: 'ALL' };
+    let activeSkillFilter = 'ALL';
 
-    // 활동 1: 투표 종료 및 결과 집계
-    function finishVotingRound() {
-      const votes = state.roomData.currentVotes || {};
-      const remaining = getRemainingTopics();
-      
-      // 남은 주제별 득표수 집계
-      const counts = {};
-      remaining.forEach(t => counts[t.id] = 0);
-      Object.values(votes).forEach(topicId => {
-        if (counts[topicId] !== undefined) {
-          counts[topicId]++;
+    // 메인 탭 전환
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+
+      const tabs = ['schedule', 'room', 'group'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-sky-900 shadow-md';
+        } else {
+          btn.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white';
         }
       });
 
-      // 최고 득표수 찾기
-      let maxVotes = -1;
-      Object.values(counts).forEach(c => {
-        if (c > maxVotes) maxVotes = c;
+      document.getElementById(`section-${tab}`).classList.remove('hidden');
+    }
+
+    // ================= 1. 일정 타임라인 렌더링 =================
+    function switchDayTab(day) {
+      activeDayTab = day;
+      [1, 2].forEach(d => {
+        const btn = document.getElementById(`dayTab-${d}`);
+        if (d === day) {
+          btn.className = 'day-tab-btn border-b-2 border-sky-600 text-sky-600 font-bold px-4 py-2.5 text-sm flex items-center gap-1.5';
+        } else {
+          btn.className = 'day-tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium px-4 py-2.5 text-sm flex items-center gap-1.5';
+        }
       });
-
-      const winners = remaining.filter(t => counts[t.id] === maxVotes);
-      const nextRank = getRankedTopics().length + 1;
-
-      if (winners.length === 1) {
-        // 단독 1위 확정
-        const winTopic = winners[0];
-        updateRoomPath(`topics/${winTopic.id}`, {
-          ...winTopic,
-          rank: nextRank,
-          votesCount: maxVotes,
-          selectedRound: state.roomData.meta.currentRound
-        });
-        updateRoomPath('meta', {
-          ...state.roomData.meta,
-          isVotingOpen: false,
-          subStep: 'result',
-          activeTopicId: winTopic.id,
-          tieCandidates: []
-        });
-      } else {
-        // 공동 1위 발생!
-        updateRoomPath('meta', {
-          ...state.roomData.meta,
-          isVotingOpen: false,
-          subStep: 'result',
-          activeTopicId: winners[0].id,
-          tieCandidates: winners.map(w => w.id)
-        });
-      }
-      showToast("투표가 마감되었습니다! 결과를 확인하세요.", "info");
+      renderSchedule();
     }
 
-    // 공동 1위 중 교사가 대표 주제를 확정할 때
-    function resolveTieWinner(topicId) {
-      const topic = state.roomData.topics[topicId];
-      const votes = state.roomData.currentVotes || {};
-      const count = Object.values(votes).filter(v => v === topicId).length;
-      const nextRank = getRankedTopics().length + 1;
+    function renderSchedule() {
+      const timeline = document.getElementById('scheduleTimeline');
+      const items = scheduleData[activeDayTab] || [];
 
-      updateRoomPath(`topics/${topicId}`, {
-        ...topic,
-        rank: nextRank,
-        votesCount: count,
-        selectedRound: state.roomData.meta.currentRound
-      });
-      updateRoomPath('meta', {
-        ...state.roomData.meta,
-        activeTopicId: topicId,
-        tieCandidates: []
-      });
-      showToast(`"${topic.text}" 주제가 ${nextRank}순위로 확정되었습니다!`, "success");
-    }
+      timeline.innerHTML = items.map((item, idx) => {
+        let iconBg = "bg-sky-600 text-white";
+        if (item.type === 'meal') iconBg = "bg-amber-500 text-white";
+        else if (item.type === 'move') iconBg = "bg-indigo-600 text-white";
+        else if (item.type === 'ski') iconBg = "bg-cyan-600 text-white";
+        else if (item.type === 'rest') iconBg = "bg-slate-600 text-white";
 
-    // 활동 1: 선정된 주제에 대해 '토의해야 하는 이유 작성' 단계로 이동
-    function goToReasonStep() {
-      if (state.roomData.meta.tieCandidates && state.roomData.meta.tieCandidates.length > 1) {
-        showToast("먼저 공동 1위 주제 중 하나를 선택해 주세요!", "warning");
-        return;
-      }
-      updateRoomPath('meta/subStep', 'reason');
-    }
+        const moveAnim = item.type === 'move' ? '<i class="fa-solid fa-bus text-indigo-600 animate-bus ml-1.5"></i>' : '';
+        const noteBadge = item.note
+          ? `<span class="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-location-dot text-sky-500 mr-1"></i>${item.note}</span>`
+          : '';
 
-    // 활동 1: 이유 작성 완료 후 남은 주제로 다음 라운드 투표 준비
-    function startNextTopicSelectionRound() {
-      const remaining = getRemainingTopics();
-      if (remaining.length === 0) {
-        showToast("8개 주제가 모두 선정되었습니다! 활동 2로 이동합니다.", "success");
-        changeMainStep(2);
-        return;
-      }
-      // 만약 마지막 1개만 남았다면 자동 8순위 부여 후 이유 작성으로 바로 갈 수도 있지만,
-      // 학생들과 확인하기 위해 투표 화면(1개 선택) 또는 자동 선정 안내
-      updateRoomPath('currentVotes', {});
-      updateRoomPath('meta', {
-        ...state.roomData.meta,
-        subStep: 'criteria',
-        currentRound: (state.roomData.meta.currentRound || 1) + 1,
-        isVotingOpen: false,
-        tieCandidates: []
-      });
-      showToast("다음 토의 주제를 선정할 준비가 되었습니다!", "info");
-    }
-
-    // 메인 단계(1~4) 이동
-    function changeMainStep(targetStep) {
-      const ranked = getRankedTopics();
-
-      // 활동 2나 3으로 갈 때 선정된 주제가 하나도 없으면 기본 1번 주제를 임시 1순위로 자동 지정해 진행 가능하도록 배려
-      if ((targetStep === 2 || targetStep === 3) && ranked.length === 0) {
-        const firstTopic = state.roomData.topics['t1'];
-        updateRoomPath('topics/t1', { ...firstTopic, rank: 1, votesCount: 0, selectedRound: 1 });
-      }
-
-      const updatedRanked = getRankedTopics();
-      const topTopicId = updatedRanked.length > 0 ? updatedRanked[0].id : 't1';
-
-      let nextSubStep = 'criteria';
-      if (targetStep === 4) {
-        nextSubStep = 'summary';
-      }
-
-      updateRoomPath('meta', {
-        ...state.roomData.meta,
-        step: targetStep,
-        subStep: nextSubStep,
-        isVotingOpen: false,
-        step2TopicIndex: 0,
-        activeTopicId: topTopicId
-      });
-    }
-
-    // 세부 단계 이동 (각 활동 시작 시 '세 가지 기준' 안내 후 실제 활동으로 진입)
-    function enterActivityFromCriteria() {
-      const step = state.roomData.meta.step;
-      const ranked = getRankedTopics();
-
-      if (step === 1) {
-        // 활동 1 기준 확인 후 -> 투표 대기/시작 화면으로
-        updateRoomPath('meta/subStep', 'vote');
-      } else if (step === 2) {
-        const idx = state.roomData.meta.step2TopicIndex || 0;
-        const targetTopic = ranked[idx] || ranked[0];
-        updateRoomPath('meta', {
-          ...state.roomData.meta,
-          subStep: 'cause',
-          activeTopicId: targetTopic.id
-        });
-      } else if (step === 3) {
-        const topTopic = ranked[0];
-        updateRoomPath('meta', {
-          ...state.roomData.meta,
-          subStep: 'opinion',
-          activeTopicId: topTopic.id
-        });
-      }
-    }
-
-    // 활동 2: 주제 인덱스 변경 (이전 주제 / 다음 주제 / 특정 주제 선택)
-    function changeStep2Topic(newIndex) {
-      const ranked = getRankedTopics();
-      if (newIndex < 0 || newIndex >= ranked.length) return;
-      const target = ranked[newIndex];
-      updateRoomPath('meta', {
-        ...state.roomData.meta,
-        step2TopicIndex: newIndex,
-        activeTopicId: target.id,
-        subStep: 'cause'
-      });
-    }
-
-    // 수업 데이터 전체 초기화 (확인 모달)
-    function confirmResetClassroom() {
-      openModal(`
-        <div class="text-center">
-          <div class="w-20 h-20 mx-auto mb-4">${CHARACTERS.hamster}</div>
-          <h3 class="font-title text-2xl text-slate-800 mb-2">정말 수업 데이터를 초기화할까요?</h3>
-          <p class="text-slate-600 mb-6">모든 학생의 투표 기록, 작성한 이유, 원인, 영향, 최종 의견이 삭제되고 1단계부터 새로 시작합니다.</p>
-          <div class="flex justify-center gap-3">
-            <button onclick="closeModal()" class="px-6 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 font-bold text-slate-700">취소</button>
-            <button onclick="executeResetClassroom()" class="px-6 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 font-bold text-white shadow-btn">네, 새로 시작할게요</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function executeResetClassroom() {
-      const fresh = createInitialRoomData(state.roomCode);
-      // 접속해 있는 학생 명단은 유지할지, 완전히 비울지 선택 가능하나 완전 초기화 수행
-      updateRoomPath('', fresh);
-      closeModal();
-      showToast("새로운 수업을 위해 모든 데이터가 초기화되었습니다!", "success");
-    }
-
-    // 전체 수업 결과 CSV 다운로드
-    function downloadResultsCSV() {
-      if (!state.roomData) return;
-      const rows = [];
-      // UTF-8 BOM 추가를 위해 배열 구성
-      rows.push(["구분", "주제(순위)", "작성자", "내용 1 (이유/원인/의견/배운점)", "내용 2 (근거/알게된점)", "내용 3 (느낀점)"]);
-
-      const ranked = getRankedTopics();
-      ranked.forEach(t => {
-        rows.push(["토의 주제 순위", `${t.rank}위: ${t.text}`, "-", `득표수: ${t.votesCount}표`, "", ""]);
-
-        // 토의 이유
-        const rList = Object.values(state.roomData.reasons[t.id] || {});
-        rList.forEach(item => {
-          rows.push(["활동1-토의이유", t.text, item.studentName, item.text, "", ""]);
-        });
-
-        // 원인
-        const cList = Object.values(state.roomData.causes[t.id] || {});
-        cList.forEach(item => {
-          rows.push(["활동2-문제원인", t.text, item.studentName, item.text, "", ""]);
-        });
-
-        // 영향
-        const eList = Object.values(state.roomData.effects[t.id] || {});
-        eList.forEach(item => {
-          rows.push(["활동2-문제영향", t.text, item.studentName, item.text, "", ""]);
-        });
-      });
-
-      // 활동 3 최종 의견
-      const finalTopic = state.roomData.topics[state.roomData.meta.activeTopicId] || ranked[0];
-      const fList = Object.values(state.roomData.finalOpinions || {});
-      fList.forEach(item => {
-        rows.push(["활동3-나의의견", finalTopic ? finalTopic.text : "최종주제", item.studentName, `의견: ${item.opinion}`, `이유: ${item.reason}`, ""]);
-      });
-
-      // 활동 4 성찰
-      const refList = Object.values(state.roomData.reflections || {});
-      refList.forEach(item => {
-        rows.push(["활동4-배움성찰", "마무리 성찰", item.studentName, `배운점: ${item.learned}`, `알게된점: ${item.realized}`, `느낀점: ${item.felt}`]);
-      });
-
-      const csvContent = "\uFEFF" + rows.map(e => e.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `우리반_토의활동_결과_${state.roomCode}_${new Date().toISOString().slice(0,10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast("수업 결과 CSV 파일이 다운로드되었습니다!", "success");
-    }
-
-    /* =====================================================================
-       7. 화면 렌더링 분기 (입장 화면 vs 교사 화면 vs 학생 화면)
-       ===================================================================== */
-    function renderApp() {
-      const app = document.getElementById('app');
-
-      // 1) 아직 역할(교사/학생) 선택 및 방 입장을 하지 않은 경우
-      if (!state.role || !state.roomData) {
-        app.innerHTML = renderLobbyScreen();
-        if (window.lucide) lucide.createIcons();
-        return;
-      }
-
-      // 2) 입장 완료 후: 상단 공통 진행 단계 바 + 역할별 메인 화면
-      app.innerHTML = `
-        ${renderTopHeader()}
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-          ${state.role === 'teacher' ? renderTeacherWorkspace() : renderStudentWorkspace()}
-        </main>
-      `;
-
-      if (window.lucide) lucide.createIcons();
-      syncVoteTimer();
-    }
-
-    /* =====================================================================
-       8. 초기 로비(입장) 화면 및 Firebase 연결 설정 모달
-       ===================================================================== */
-    function renderLobbyScreen() {
-      // URL 파라미터에 ?room=XXXX 가 있으면 자동 채움
-      const urlParams = new URLSearchParams(window.location.search);
-      const presetRoom = urlParams.get('room') || '401';
-
-      return `
-        <div class="min-h-screen flex flex-col items-center justify-center p-4 relative">
-          <!-- 우측 상단 실시간 서버 연결 상태 배지 -->
-          <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
-            <button onclick="openFirebaseSetupModal()" class="cute-btn px-4 py-2 rounded-full bg-white/90 backdrop-blur border-2 ${state.isFirebaseConnected ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-800'} shadow-sm text-xs md:text-sm font-bold flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full ${state.isFirebaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}"></span>
-              ${state.isFirebaseConnected ? '실시간 클라우드 서버 연결됨' : '로컬 체험 모드 (서버 설정하기)'}
-            </button>
-          </div>
-
-          <!-- 타이틀 및 귀여운 캐릭터 인사 -->
-          <div class="max-w-4xl w-full text-center mb-8">
-            <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-pastel-yellow border-2 border-amber-300 text-amber-900 font-bold text-sm md:text-base mb-4 shadow-sm">
-              <span>📚 초등학교 4학년 국어 · 3. 의견을 모아서</span>
+        return `
+          <div class="relative pl-6 sm:pl-8 schedule-card-item" id="schedule-item-${activeDayTab}-${idx}">
+            <div class="absolute -left-3.5 top-1 w-7 h-7 rounded-full ${iconBg} flex items-center justify-center text-xs shadow-md border-2 border-white">
+              <i class="fa-solid ${item.icon}"></i>
             </div>
-            <h1 class="font-title text-4xl md:text-6xl text-slate-800 tracking-tight mb-3 drop-shadow-sm">
-              우리 반 실시간 토의 놀이터
-            </h1>
-            <p class="text-slate-600 text-base md:text-lg font-medium">
-              친구들과 함께 우리 반의 문제를 찾고, 소중한 의견을 모아보아요!
-            </p>
-
-            <!-- 4마리 동물 친구들 -->
-            <div class="flex justify-center items-end gap-4 md:gap-8 mt-6">
-              <div class="w-16 h-16 md:w-20 md:h-20 animate-float" style="animation-delay: 0s">${CHARACTERS.rabbit}</div>
-              <div class="w-16 h-16 md:w-20 md:h-20 animate-float" style="animation-delay: 0.4s">${CHARACTERS.hamster}</div>
-              <div class="w-16 h-16 md:w-20 md:h-20 animate-float" style="animation-delay: 0.8s">${CHARACTERS.bear}</div>
-              <div class="w-16 h-16 md:w-20 md:h-20 animate-float" style="animation-delay: 1.2s">${CHARACTERS.cat}</div>
-            </div>
-          </div>
-
-          <!-- 학생 입장 vs 교사 입장 카드 2열 -->
-          <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- 학생 입장 카드 -->
-            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-sky-200 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center gap-3 mb-4">
-                  <div class="w-12 h-12 rounded-2xl bg-pastel-blue flex items-center justify-center text-2xl">🎒</div>
-                  <div>
-                    <h2 class="font-title text-2xl md:text-3xl text-slate-800">학생으로 참여하기</h2>
-                    <p class="text-sm text-slate-500">선생님이 알려주신 수업 코드를 입력하세요</p>
-                  </div>
-                </div>
-
-                <div class="space-y-4 mt-5">
-                  <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">수업 코드 (예: 401)</label>
-                    <input id="stu-room-code" type="text" value="${escapeHtml(presetRoom)}" placeholder="수업 코드를 입력하세요"
-                      class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white outline-none font-bold text-lg uppercase" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">번호와 이름 (예: 5번 김하늘)</label>
-                    <input id="stu-name-input" type="text" placeholder="예: 3번 이도윤"
-                      class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white outline-none font-bold text-lg" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">나를 표현할 동물 친구 선택</label>
-                    <div class="grid grid-cols-4 gap-2" id="avatar-selector">
-                      ${['rabbit', 'hamster', 'bear', 'cat'].map((key, idx) => `
-                        <label class="cursor-pointer">
-                          <input type="radio" name="stu-avatar" value="${key}" ${idx === 0 ? 'checked' : ''} class="peer sr-only" />
-                          <div class="p-2 rounded-2xl border-2 border-slate-200 peer-checked:border-sky-500 peer-checked:bg-pastel-blue transition flex flex-col items-center">
-                            <div class="w-11 h-11">${CHARACTERS[key]}</div>
-                            <span class="text-xs font-bold mt-1 text-slate-600">${['토끼', '햄스터', '곰돌이', '고양이'][idx]}</span>
-                          </div>
-                        </label>
-                      `).join('')}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button onclick="handleStudentJoin()" class="cute-btn w-full mt-6 py-4 rounded-2xl bg-sky-400 hover:bg-sky-500 text-white font-title text-2xl shadow-btn flex items-center justify-center gap-2">
-                <span>토의 교실 입장하기</span>
-                <i data-lucide="arrow-right" class="w-6 h-6"></i>
-              </button>
-            </div>
-
-            <!-- 교사 입장 카드 -->
-            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-amber-200 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center gap-3 mb-4">
-                  <div class="w-12 h-12 rounded-2xl bg-pastel-yellow flex items-center justify-center text-2xl">👩‍🏫</div>
-                  <div>
-                    <h2 class="font-title text-2xl md:text-3xl text-slate-800">선생님 화면 열기</h2>
-                    <p class="text-sm text-slate-500">프로젝터 화면으로 수업을 진행합니다</p>
-                  </div>
-                </div>
-
-                <div class="space-y-4 mt-5">
-                  <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">개설할 수업 코드 (우리 반 코드)</label>
-                    <input id="tea-room-code" type="text" value="${escapeHtml(presetRoom)}" placeholder="예: 401"
-                      class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:bg-white outline-none font-bold text-lg uppercase" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">선생님 관리자 비밀번호</label>
-                    <input id="tea-password-input" type="password" placeholder="초기 비밀번호: 1234"
-                      class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:bg-white outline-none font-bold text-lg" />
-                  </div>
-                  <div class="p-4 rounded-2xl bg-pastel-yellow/70 border border-amber-200 text-xs md:text-sm text-amber-900 leading-relaxed">
-                    💡 <strong>수업 팁:</strong> 선생님 화면에서 단계를 이동하면 접속한 모든 학생의 태블릿 화면이 실시간으로 함께 바뀝니다.
-                  </div>
-                </div>
-              </div>
-
-              <button onclick="handleTeacherJoin()" class="cute-btn w-full mt-6 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-2xl shadow-btn flex items-center justify-center gap-2">
-                <span>수업 진행 화면 시작</span>
-                <i data-lucide="presentation" class="w-6 h-6"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // Firebase 설정 모달
-    function openFirebaseSetupModal() {
-      const saved = state.firebaseConfig || DEFAULT_FIREBASE_CONFIG;
-      openModal(`
-        <div>
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-title text-2xl text-slate-800 flex items-center gap-2">
-              🔥 실시간 서버(Firebase) 연결 설정
-            </h3>
-            <button onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-6 h-6"></i></button>
-          </div>
-          <p class="text-sm text-slate-600 mb-4 leading-relaxed">
-            여러 학생의 태블릿과 교사 PC가 실시간으로 연동되려면 <strong>Firebase Realtime Database</strong> 설정값이 필요합니다.<br/>
-            설정값이 비어 있으면 현재 브라우저 내에서 작동하는 <strong>로컬 체험 모드</strong>로 실행됩니다.
-          </p>
-          <div class="space-y-3 mb-5">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">apiKey</label>
-              <input id="fb-apiKey" type="text" value="${escapeHtml(saved.apiKey || '')}" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">databaseURL (필수)</label>
-              <input id="fb-databaseURL" type="text" value="${escapeHtml(saved.databaseURL || '')}" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">projectId</label>
-              <input id="fb-projectId" type="text" value="${escapeHtml(saved.projectId || '')}" placeholder="your-project-id" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-          </div>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 font-bold text-slate-700">닫기</button>
-            <button onclick="saveFirebaseConfigFromModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 font-bold text-white shadow-btn">저장 후 연결하기</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function saveFirebaseConfigFromModal() {
-      const apiKey = document.getElementById('fb-apiKey').value.trim();
-      const databaseURL = document.getElementById('fb-databaseURL').value.trim();
-      const projectId = document.getElementById('fb-projectId').value.trim();
-
-      if (!apiKey || !databaseURL) {
-        showToast("apiKey와 databaseURL을 모두 입력해 주세요.", "warning");
-        return;
-      }
-
-      const cfg = { apiKey, databaseURL, projectId };
-      localStorage.setItem('korean_discussion_firebase_config', JSON.stringify(cfg));
-      closeModal();
-      showToast("설정이 저장되었습니다. 페이지를 새로고침하여 연결합니다.", "success");
-      setTimeout(() => location.reload(), 800);
-    }
-
-    // 학생 입장 처리
-    function handleStudentJoin() {
-      const code = document.getElementById('stu-room-code').value.trim().toUpperCase();
-      const name = document.getElementById('stu-name-input').value.trim();
-      const avatarEl = document.querySelector('input[name="stu-avatar"]:checked');
-      const avatar = avatarEl ? avatarEl.value : 'rabbit';
-
-      if (!code) {
-        showToast("선생님이 알려주신 수업 코드를 입력해 주세요!", "warning");
-        return;
-      }
-      if (!name) {
-        showToast("번호와 이름을 입력해 주세요! (예: 5번 김하늘)", "warning");
-        return;
-      }
-
-      // 동일 기기/브라우저 중복 접속 방지용 고유 학생 ID 생성 또는 복원
-      let storedStuId = sessionStorage.getItem(`stu_id_${code}_${name}`);
-      if (!storedStuId) {
-        storedStuId = 'stu_' + name.replace(/\s+/g, '') + '_' + Math.random().toString(36).substring(2, 6);
-        sessionStorage.setItem(`stu_id_${code}_${name}`, storedStuId);
-      }
-
-      state.role = 'student';
-      state.studentId = storedStuId;
-      state.studentName = name;
-      state.studentAvatar = avatar;
-
-      subscribeToRoom(code, () => {
-        // 서버 학생 명단에 등록
-        updateRoomPath(`students/${storedStuId}`, {
-          name: name,
-          avatar: avatar,
-          joinedAt: Date.now()
-        });
-        showToast(`${name} 친구, 환영해요!`, "success");
-      });
-    }
-
-    // 교사 입장 처리
-    function handleTeacherJoin() {
-      const code = document.getElementById('tea-room-code').value.trim().toUpperCase();
-      const pw = document.getElementById('tea-password-input').value;
-
-      if (!code) {
-        showToast("수업 코드를 입력해 주세요!", "warning");
-        return;
-      }
-      if (pw !== TEACHER_PASSWORD) {
-        showToast("선생님 비밀번호가 일치하지 않습니다.", "error");
-        return;
-      }
-
-      state.role = 'teacher';
-      subscribeToRoom(code, () => {
-        showToast(`수업 코드 [${code}] 교사 화면이 열렸습니다.`, "success");
-      });
-    }
-
-    /* =====================================================================
-       9. 상단 공통 헤더 & 4단계 수업 진행 표시줄
-       ===================================================================== */
-    function renderTopHeader() {
-      const currentStep = state.roomData.meta.step || 1;
-      const studentCount = Object.keys(state.roomData.students || {}).length;
-
-      const steps = [
-        { num: 1, title: "1단계. 토의 주제 선정하기", color: "bg-amber-400 border-amber-500 text-slate-900" },
-        { num: 2, title: "2단계. 문제의 원인과 영향 생각하기", color: "bg-sky-400 border-sky-500 text-white" },
-        { num: 3, title: "3단계. 나의 의견 정리하기", color: "bg-pink-400 border-pink-500 text-white" },
-        { num: 4, title: "4단계. 마무리", color: "bg-emerald-400 border-emerald-500 text-white" }
-      ];
-
-      return `
-        <header class="bg-white/95 backdrop-blur border-b-4 border-amber-200 shadow-sm sticky top-0 z-30">
-          <div class="max-w-7xl mx-auto px-4 py-3">
-            <!-- 최상단 정보 줄 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="px-3 py-1 rounded-xl bg-pastel-yellow border border-amber-300 font-title text-base md:text-lg text-amber-900">
-                  🏫 수업 코드: ${escapeHtml(state.roomCode)}
-                </span>
-                ${state.role === 'teacher' ? `
-                  <button onclick="copyStudentInviteLink()" class="cute-btn px-3 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs md:text-sm font-bold flex items-center gap-1">
-                    <i data-lucide="link" class="w-4 h-4"></i> 학생 초대 링크 복사
-                  </button>
-                  <span class="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm font-bold flex items-center gap-1">
-                    <i data-lucide="users" class="w-4 h-4"></i> 접속 학생 ${studentCount}명
+            
+            <div class="card-box bg-white p-4 rounded-xl border border-slate-200 shadow-xs transition duration-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-black text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-200">
+                    <i class="fa-regular fa-clock mr-1"></i>${item.time}
                   </span>
-                ` : `
-                  <span class="px-3 py-1 rounded-xl bg-pastel-blue border border-sky-200 text-sky-900 text-xs md:text-sm font-bold flex items-center gap-1.5">
-                    <span class="w-5 h-5 inline-block">${CHARACTERS[state.studentAvatar]}</span>
-                    ${escapeHtml(state.studentName)}
-                  </span>
-                `}
-              </div>
-
-              <div class="flex items-center gap-2">
-                ${state.role === 'teacher' ? `
-                  <button onclick="openStudentListModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-                    참여 명단
-                  </button>
-                  <button onclick="confirmResetClassroom()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
-                    수업 초기화
-                  </button>
-                ` : ''}
-                <button onclick="leaveClassroom()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
-                  나가기
-                </button>
-              </div>
-            </div>
-
-            <!-- 전체 수업 진행 4단계 표시줄 -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-              ${steps.map(s => {
-                const isActive = currentStep === s.num;
-                const clickable = state.role === 'teacher' ? `onclick="changeMainStep(${s.num})"` : '';
-                return `
-                  <div ${clickable} class="${state.role === 'teacher' ? 'cursor-pointer hover:opacity-90' : ''} transition-all rounded-2xl px-3 py-2.5 border-2 flex items-center justify-center text-center
-                    ${isActive 
-                      ? `${s.color} font-title text-base md:text-lg scale-[1.02] shadow-md` 
-                      : 'bg-slate-50 border-slate-200 text-slate-400 font-bold text-xs md:text-sm'}">
-                    <span>${s.title}</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </header>
-      `;
-    }
-
-    function copyStudentInviteLink() {
-      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-      navigator.clipboard.writeText(url).then(() => {
-        showToast("학생 접속 링크가 복사되었습니다! 학급 채팅방에 붙여넣어 주세요.", "success");
-      }).catch(() => {
-        showToast(`수업 코드 [${state.roomCode}]를 학생들에게 안내해 주세요.`, "info");
-      });
-    }
-
-    function openStudentListModal() {
-      const students = Object.values(state.roomData.students || {});
-      openModal(`
-        <div>
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-title text-2xl text-slate-800">현재 접속 중인 우리 반 친구들 (${students.length}명)</h3>
-            <button onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-6 h-6"></i></button>
-          </div>
-          ${students.length === 0 ? `
-            <p class="text-center py-8 text-slate-500">아직 입장한 학생이 없습니다. 수업 코드 <strong>${state.roomCode}</strong>를 안내해 주세요!</p>
-          ` : `
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto p-1">
-              ${students.map(st => `
-                <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-pastel-yellow/60 border border-amber-200">
-                  <div class="w-10 h-10 shrink-0">${CHARACTERS[st.avatar] || CHARACTERS.rabbit}</div>
-                  <span class="font-bold text-slate-800 truncate">${escapeHtml(st.name)}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">(${item.duration})</span>
                 </div>
-              `).join('')}
-            </div>
-          `}
-        </div>
-      `);
-    }
-
-    function leaveClassroom() {
-      state.role = null;
-      state.roomData = null;
-      if (state.timerInterval) clearInterval(state.timerInterval);
-      renderApp();
-    }
-
-    /* =====================================================================
-       10. 공통 컴포넌트: 토의 주제 선정 3가지 기준 배너 (귀여운 캐릭터 말풍선)
-       ===================================================================== */
-    function renderCriteriaHeroBox(isTeacher) {
-      const step = state.roomData.meta.step;
-      const stepLabels = {
-        1: "활동 1 · 우리 반의 토의 주제 정하기",
-        2: "활동 2 · 문제의 원인과 영향 생각하기",
-        3: "활동 3 · 나의 의견 정리하기"
-      };
-
-      return `
-        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-soft border-4 border-amber-300 max-w-4xl mx-auto my-4">
-          <div class="text-center mb-6">
-            <span class="inline-block px-4 py-1.5 rounded-full bg-pastel-pink text-pink-800 font-bold text-sm md:text-base mb-2">
-              ${stepLabels[step] || '토의 활동 시작'}
-            </span>
-            <h2 class="font-title text-3xl md:text-4xl text-slate-800">
-              잠깐! 토의 주제를 정할 때 필요한 세 가지 기준을 확인해요
-            </h2>
-          </div>
-
-          <div class="flex flex-col md:flex-row items-center gap-6 bg-pastel-yellow/70 rounded-3xl p-6 border-2 border-amber-200">
-            <!-- 캐릭터 -->
-            <div class="flex flex-col items-center shrink-0">
-              <div class="w-28 h-28 md:w-36 md:h-36 animate-float">${CHARACTERS.rabbit}</div>
-              <span class="mt-2 px-3 py-1 rounded-full bg-white border border-amber-300 font-title text-sm text-amber-900">토끼 선생님</span>
-            </div>
-
-            <!-- 말풍선 3가지 기준 -->
-            <div class="relative bg-white rounded-3xl p-6 md:p-7 shadow-sm border-2 border-amber-200 flex-1 w-full">
-              <ul class="space-y-4 text-lg md:text-2xl font-bold text-slate-800">
-                <li class="flex items-start gap-3">
-                  <span class="w-8 h-8 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center shrink-0 font-title text-xl">1</span>
-                  <span>우리 <span class="text-amber-600 underline decoration-amber-300 decoration-4">모두와 관련 있는</span> 주제인가요?</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <span class="w-8 h-8 rounded-full bg-sky-400 text-white flex items-center justify-center shrink-0 font-title text-xl">2</span>
-                  <span><span class="text-sky-600 underline decoration-sky-300 decoration-4">여러 가지 의견</span>이 나올 수 있는 주제인가요?</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <span class="w-8 h-8 rounded-full bg-emerald-400 text-white flex items-center justify-center shrink-0 font-title text-xl">3</span>
-                  <span>우리가 <span class="text-emerald-600 underline decoration-emerald-300 decoration-4">해결 방법을 찾을 수 있는</span> 주제인가요?</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="mt-8 text-center">
-            ${isTeacher ? `
-              <button onclick="enterActivityFromCriteria()" class="cute-btn px-10 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-2xl shadow-btn inline-flex items-center gap-3">
-                <span>기준 확인 완료! 활동 시작하기</span>
-                <i data-lucide="play" class="w-6 h-6"></i>
-              </button>
-            ` : `
-              <div class="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-pastel-blue border-2 border-sky-200 text-sky-900 font-bold text-lg">
-                <span class="w-6 h-6 animate-spin inline-block">⏳</span>
-                <span>선생님과 함께 세 가지 기준을 큰 소리로 읽어 보아요!</span>
+                ${noteBadge}
               </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    /* =====================================================================
-       11. 교사용 메인 화면 (프로젝터 제어 및 실시간 집계/발표)
-       ===================================================================== */
-    function renderTeacherWorkspace() {
-      const meta = state.roomData.meta;
-
-      // 매 활동 시작 시 3가지 기준 먼저 표시
-      if (meta.subStep === 'criteria' && meta.step !== 4) {
-        return renderCriteriaHeroBox(true);
-      }
-
-      if (meta.step === 1) return renderTeacherStep1();
-      if (meta.step === 2) return renderTeacherStep2();
-      if (meta.step === 3) return renderTeacherStep3();
-      if (meta.step === 4) return renderSummaryScreen(true);
-      return '';
-    }
-
-    /* --- [교사용] 활동 1: 우리 반의 토의 주제 정하기 --- */
-    function renderTeacherStep1() {
-      const meta = state.roomData.meta;
-      const remaining = getRemainingTopics();
-      const ranked = getRankedTopics();
-      const votes = state.roomData.currentVotes || {};
-      const totalVotesCast = Object.keys(votes).length;
-
-      // 실시간 득표수 계산
-      const voteCounts = {};
-      remaining.forEach(t => voteCounts[t.id] = 0);
-      Object.values(votes).forEach(tid => {
-        if (voteCounts[tid] !== undefined) voteCounts[tid]++;
-      });
-
-      // 1-A. 투표 진행 / 대기 화면
-      if (meta.subStep === 'vote') {
-        return `
-          <div class="space-y-6">
-            <!-- 상단 컨트롤 패널 -->
-            <div class="bg-white rounded-3xl p-5 shadow-soft border-4 border-amber-200 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-3">
-                <div class="w-14 h-14">${CHARACTERS.hamster}</div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">
-                      ${ranked.length + 1}순위 주제 선정 투표 (${meta.currentRound}차)
-                    </span>
-                    <span class="text-xs text-slate-500 font-bold">남은 후보 ${remaining.length}개</span>
-                  </div>
-                  <h2 class="font-title text-2xl md:text-3xl text-slate-800 mt-1">
-                    우리 반에서 토의하고 싶은 주제를 골라 보아요!
-                  </h2>
-                </div>
-              </div>
-
-              <!-- 타이머 및 투표 시작/종료 버튼 -->
-              <div class="flex flex-wrap items-center gap-3">
-                ${meta.isVotingOpen ? `
-                  <div class="px-5 py-2.5 rounded-2xl bg-rose-50 border-2 border-rose-300 flex items-center gap-2">
-                    <span class="text-sm font-bold text-rose-700">남은 시간</span>
-                    <span id="vote-timer-display" class="font-title text-3xl text-rose-600">${state.localRemainingSec}초</span>
-                  </div>
-                  <button onclick="finishVotingRound()" class="cute-btn px-6 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-title text-xl shadow-btn flex items-center gap-2">
-                    <i data-lucide="square" class="w-5 h-5"></i> 투표 종료하기
-                  </button>
-                ` : `
-                  <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-2xl border border-slate-200">
-                    <label class="text-xs font-bold text-slate-600">투표 시간(초):</label>
-                    <input id="vote-duration-input" type="number" value="${meta.voteDuration || 30}" min="5" max="300"
-                      class="w-16 px-2 py-1 rounded-xl bg-white border border-slate-300 font-bold text-center" />
-                  </div>
-                  <button onclick="startVotingRound()" class="cute-btn px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-title text-xl shadow-btn flex items-center gap-2">
-                    <i data-lucide="play" class="w-5 h-5"></i> 투표 시작하기
-                  </button>
-                `}
-              </div>
-            </div>
-
-            <!-- 실시간 투표 현황 요약 바 -->
-            <div class="flex items-center justify-between px-4 py-2 rounded-2xl bg-pastel-blue/80 border border-sky-200">
-              <span class="font-bold text-sky-900 text-sm md:text-base">
-                📊 현재까지 투표에 참여한 친구: <strong class="text-xl text-sky-700">${totalVotesCast}명</strong>
-              </span>
-              ${ranked.length > 0 ? `
-                <button onclick="changeMainStep(2)" class="text-sm font-bold text-sky-800 underline hover:text-sky-950">
-                  이미 선정된 ${ranked.length}개 주제로 활동 2 넘어가기 →
-                </button>
-              ` : ''}
-            </div>
-
-            <!-- 8개(또는 남은 개수) 주제 카드 그리드 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${remaining.map(topic => {
-                const count = voteCounts[topic.id] || 0;
-                const pct = totalVotesCast > 0 ? Math.round((count / totalVotesCast) * 100) : 0;
-                return `
-                  <div class="bg-white rounded-3xl p-5 shadow-sm border-3 border-slate-200 flex flex-col justify-between relative overflow-hidden">
-                    <div class="flex items-start justify-between gap-3 z-10">
-                      <div class="flex items-center gap-3">
-                        <span class="text-3xl bg-pastel-yellow w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-amber-200">${topic.icon}</span>
-                        <h3 class="font-title text-xl md:text-2xl text-slate-800 leading-snug">${escapeHtml(topic.text)}</h3>
-                      </div>
-                      <div class="px-4 py-1.5 rounded-2xl bg-sky-100 text-sky-900 font-title text-xl shrink-0">
-                        ${count}표
-                      </div>
-                    </div>
-
-                    <!-- 실시간 막대 그래프 -->
-                    <div class="mt-4 z-10">
-                      <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
-                        <div class="h-full bg-gradient-to-r from-amber-300 to-sky-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                      </div>
-                      <div class="flex justify-between text-xs font-bold text-slate-400 mt-1">
-                        <span>득표율 ${pct}%</span>
-                        <span>${'🐾'.repeat(Math.min(count, 15))}</span>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- 이미 선정 완료된 주제 순위 표시 -->
-            ${ranked.length > 0 ? `
-              <div class="bg-white/80 rounded-3xl p-5 border-2 border-emerald-200">
-                <h4 class="font-title text-lg text-emerald-800 mb-3">✅ 이미 선정 완료된 토의 주제 (다음 투표에서는 제외됩니다)</h4>
-                <div class="flex flex-wrap gap-2">
-                  ${ranked.map(rt => `
-                    <span class="px-4 py-2 rounded-2xl bg-emerald-100 text-emerald-900 font-bold text-sm border border-emerald-300">
-                      ${rt.rank}순위: ${escapeHtml(rt.text)} (${rt.votesCount}표)
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      // 1-B. 투표 결과 확인 화면
-      if (meta.subStep === 'result') {
-        const tieIds = meta.tieCandidates || [];
-        const isTie = tieIds.length > 1;
-        const winnerTopic = state.roomData.topics[meta.activeTopicId];
-
-        // 이번 라운드 후보들의 득표 순 정렬
-        const roundResults = remaining.concat(winnerTopic && !remaining.find(r => r.id === winnerTopic.id) ? [winnerTopic] : [])
-          .map(t => ({
-            ...t,
-            roundVotes: Object.values(votes).filter(v => v === t.id).length
-          }))
-          .sort((a, b) => b.roundVotes - a.roundVotes);
-
-        return `
-          <div class="space-y-6">
-            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-amber-300 text-center">
-              ${isTie ? `
-                <span class="inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-800 font-bold text-base mb-3">
-                  🎉 공동 1위가 나왔어요! 우리 반에서 먼저 다룰 주제를 선택해 주세요
-                </span>
-                <h2 class="font-title text-3xl text-slate-800 mb-6">공동 1위 후보 주제 (${roundResults[0]?.roundVotes || 0}표)</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-6">
-                  ${tieIds.map(tid => {
-                    const t = state.roomData.topics[tid];
-                    return `
-                      <button onclick="resolveTieWinner('${tid}')" class="cute-btn p-6 rounded-3xl bg-pastel-yellow hover:bg-amber-200 border-4 border-amber-400 text-left flex items-center justify-between gap-4">
-                        <span class="font-title text-2xl text-slate-800">${escapeHtml(t.text)}</span>
-                        <span class="px-4 py-2 rounded-2xl bg-amber-500 text-white font-bold text-sm shrink-0">이 주제로 결정</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              ` : `
-                <div class="w-20 h-20 mx-auto mb-2 animate-float">${CHARACTERS.bear}</div>
-                <span class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-bold text-base mb-2">
-                  🏆 ${winnerTopic.rank}순위로 선정된 토의 주제!
-                </span>
-                <h2 class="font-title text-3xl md:text-5xl text-slate-800 my-3 break-keep">
-                  "${escapeHtml(winnerTopic.text)}"
-                </h2>
-                <p class="text-xl font-bold text-sky-700 mb-6">
-                  총 <span class="text-3xl font-title text-sky-600">${winnerTopic.votesCount}명</span>의 친구가 선택했어요!
-                </p>
-
-                <button onclick="goToReasonStep()" class="cute-btn px-8 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-title text-2xl shadow-btn inline-flex items-center gap-2">
-                  <span>이 주제를 토의해야 하는 이유 작성하기</span>
-                  <i data-lucide="arrow-right" class="w-6 h-6"></i>
-                </button>
-              `}
-            </div>
-
-            <!-- 전체 득표 결과 목록 -->
-            <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200">
-              <h3 class="font-title text-xl text-slate-700 mb-4">📊 이번 투표 전체 결과</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${roundResults.map(item => `
-                  <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                    <span class="font-bold text-slate-700">${escapeHtml(item.text)}</span>
-                    <span class="px-3 py-1 rounded-xl bg-white border border-slate-300 font-title text-lg text-slate-800">${item.roundVotes}표</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      // 1-C. 선정된 주제에 대해 '토의해야 하는 이유 작성' 실시간 확인 화면
-      if (meta.subStep === 'reason') {
-        const activeTopic = state.roomData.topics[meta.activeTopicId];
-        const reasonList = Object.values(state.roomData.reasons[activeTopic.id] || {});
-        const remainingCount = getRemainingTopics().length;
-
-        return `
-          <div class="space-y-6">
-            <!-- 상단 주제 배너 -->
-            <div class="bg-white rounded-3xl p-6 shadow-soft border-4 border-sky-300 flex flex-col md:flex-row items-center justify-between gap-4">
-              <div>
-                <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-sm">
-                  ${activeTopic.rank}순위 선정 주제 · 토의해야 하는 이유 나누기
-                </span>
-                <h2 class="font-title text-2xl md:text-4xl text-slate-800 mt-2">
-                  "${escapeHtml(activeTopic.text)}"
-                </h2>
-                <p class="text-lg font-bold text-sky-700 mt-1">
-                  💬 우리는 왜 이 주제를 토의해야 할까요? (현재 ${reasonList.length}명 제출)
-                </p>
-              </div>
-
-              <div class="flex flex-wrap gap-2 shrink-0">
-                ${remainingCount > 0 ? `
-                  <button onclick="startNextTopicSelectionRound()" class="cute-btn px-6 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-xl shadow-btn flex items-center gap-2">
-                    <span>다음 토의 주제 다시 선택하기 (남은 ${remainingCount}개)</span>
-                    <i data-lucide="rotate-cw" class="w-5 h-5"></i>
-                  </button>
-                ` : `
-                  <button onclick="changeMainStep(2)" class="cute-btn px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-title text-xl shadow-btn flex items-center gap-2">
-                    <span>8개 주제 선정 완료! 활동 2로 이동</span>
-                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
-                  </button>
-                `}
-              </div>
-            </div>
-
-            <!-- 학생 제출 카드 실시간 그리드 -->
-            ${reasonList.length === 0 ? `
-              <div class="bg-white/80 rounded-3xl p-12 text-center border-2 border-dashed border-sky-300">
-                <div class="w-20 h-20 mx-auto mb-3 animate-float">${CHARACTERS.cat}</div>
-                <p class="font-title text-2xl text-slate-600">학생들이 태블릿에서 토의해야 하는 이유를 작성하고 있어요!</p>
-                <p class="text-slate-500 mt-1">제출하는 즉시 이곳에 카드로 나타납니다.</p>
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${reasonList.map(item => `
-                  <div onclick="openPresentationModal('${escapeHtml(item.studentName)}', '${item.avatar}', '토의해야 하는 이유', '${escapeHtml(item.text)}')"
-                    class="cursor-pointer bg-white hover:bg-pastel-yellow/50 rounded-3xl p-5 shadow-sm hover:shadow-md border-2 border-sky-200 transition flex flex-col justify-between">
-                    <p class="text-lg md:text-xl font-bold text-slate-800 leading-relaxed mb-4 break-keep">
-                      "${escapeHtml(item.text)}"
-                    </p>
-                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                      <div class="flex items-center gap-2">
-                        <div class="w-8 h-8">${CHARACTERS[item.avatar] || CHARACTERS.rabbit}</div>
-                        <span class="font-bold text-slate-700">${escapeHtml(item.studentName)}</span>
-                      </div>
-                      <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg">클릭해 확대</span>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-      }
-      return '';
-    }
-
-    /* --- [교사용] 활동 2: 문제의 원인과 영향 생각하기 --- */
-    function renderTeacherStep2() {
-      const meta = state.roomData.meta;
-      const ranked = getRankedTopics();
-      const idx = meta.step2TopicIndex || 0;
-      const currentTopic = ranked[idx] || ranked[0];
-      const isCause = meta.subStep !== 'effect';
-
-      const causeList = Object.values(state.roomData.causes[currentTopic.id] || {});
-      const effectList = Object.values(state.roomData.effects[currentTopic.id] || {});
-      const activeList = isCause ? causeList : effectList;
-
-      return `
-        <div class="space-y-6">
-          <!-- 상단 안내 및 주제 선택 바 -->
-          <div class="bg-white rounded-3xl p-6 shadow-soft border-4 border-sky-300">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
-              <div class="flex items-center gap-2">
-                <span class="text-2xl">🔍</span>
-                <h2 class="font-title text-xl md:text-2xl text-sky-900">우리가 토의하고 싶은 문제들을 살펴볼까요?</h2>
-              </div>
-
-              <!-- 주제 이동 컨트롤 (이전/건너뛰기/다음 주제) -->
-              <div class="flex items-center gap-2">
-                <button onclick="changeStep2Topic(${idx - 1})" ${idx <= 0 ? 'disabled' : ''}
-                  class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold text-sm text-slate-700">
-                  ← 이전 주제
-                </button>
-                <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold text-sm">
-                  ${idx + 1} / ${ranked.length}번째 주제
-                </span>
-                <button onclick="changeStep2Topic(${idx + 1})" ${idx >= ranked.length - 1 ? 'disabled' : ''}
-                  class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 disabled:opacity-40 font-bold text-sm text-white">
-                  다음 주제 →
-                </button>
-              </div>
-            </div>
-
-            <!-- 선정된 주제 순위 칩 (클릭하여 특정 주제로 바로 이동/건너뛰기) -->
-            <div class="flex flex-wrap gap-2 mb-5">
-              ${ranked.map((t, i) => `
-                <button onclick="changeStep2Topic(${i})"
-                  class="px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border-2 transition
-                  ${i === idx ? 'bg-amber-400 border-amber-500 text-slate-900 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'}">
-                  ${t.rank}순위. ${escapeHtml(t.text.replace(/^\d+\.\s*/, ''))}
-                </button>
-              `).join('')}
-            </div>
-
-            <!-- 현재 탐구 중인 주제 및 질문 전환 탭 -->
-            <div class="bg-pastel-yellow/80 rounded-3xl p-6 border-2 border-amber-200">
-              <div class="text-sm font-bold text-amber-800 mb-1">현재 살펴보는 토의 주제 (${currentTopic.rank}순위)</div>
-              <h3 class="font-title text-2xl md:text-4xl text-slate-800 mb-5">
-                주제: ${escapeHtml(currentTopic.text)}
-              </h3>
-
-              <!-- 2단계(원인) / 3단계(영향) 전환 버튼 -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button onclick="updateRoomPath('meta/subStep', 'cause')"
-                  class="p-4 rounded-2xl border-3 text-left transition flex items-center justify-between
-                  ${isCause ? 'bg-amber-400 border-amber-600 text-slate-900 shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50'}">
-                  <div>
-                    <div class="text-xs font-bold opacity-80">STEP 2-1 · 문제의 원인</div>
-                    <div class="font-title text-lg md:text-xl">"이런 문제가 생기는 이유는 무엇일까요?"</div>
-                  </div>
-                  <span class="px-3 py-1 rounded-xl bg-white/80 font-bold text-sm">${causeList.length}건</span>
-                </button>
-
-                <button onclick="updateRoomPath('meta/subStep', 'effect')"
-                  class="p-4 rounded-2xl border-3 text-left transition flex items-center justify-between
-                  ${!isCause ? 'bg-pink-400 border-pink-600 text-white shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:bg-pink-50'}">
-                  <div>
-                    <div class="text-xs font-bold opacity-80">STEP 2-2 · 우리에게 주는 영향</div>
-                    <div class="font-title text-lg md:text-xl">"이 문제가 계속되면 어떤 영향을 줄까요?"</div>
-                  </div>
-                  <span class="px-3 py-1 rounded-xl bg-white/90 text-slate-800 font-bold text-sm">${effectList.length}건</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 학생 답변 카드 리스트 (클릭 시 발표용 확대) -->
-          <div>
-            <div class="flex items-center justify-between mb-3 px-2">
-              <h4 class="font-title text-xl text-slate-700">
-                ${isCause ? '💡 친구들이 찾은 문제의 원인' : '⚡ 친구들이 생각한 우리에게 주는 영향'} (${activeList.length}개)
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center">
+                ${item.title} ${moveAnim}
               </h4>
-              <span class="text-sm font-bold text-sky-700">카드를 클릭하면 발표용 큰 화면으로 확대됩니다!</span>
-            </div>
-
-            ${activeList.length === 0 ? `
-              <div class="bg-white/80 rounded-3xl p-12 text-center border-2 border-dashed border-slate-300">
-                <div class="w-20 h-20 mx-auto mb-3 animate-float">${isCause ? CHARACTERS.hamster : CHARACTERS.bear}</div>
-                <p class="font-title text-2xl text-slate-600">친구들이 생각을 적어 보내고 있어요!</p>
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${activeList.map(item => `
-                  <div onclick="openPresentationModal('${escapeHtml(item.studentName)}', '${item.avatar}', '${isCause ? '문제의 원인' : '우리에게 주는 영향'}', '${escapeHtml(item.text)}')"
-                    class="cursor-pointer bg-white hover:scale-[1.02] rounded-3xl p-6 shadow-sm hover:shadow-lg border-3 ${isCause ? 'border-amber-200' : 'border-pink-200'} transition flex flex-col justify-between">
-                    <p class="text-xl font-bold text-slate-800 leading-relaxed mb-5 break-keep">
-                      "${escapeHtml(item.text)}"
-                    </p>
-                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                      <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9">${CHARACTERS[item.avatar] || CHARACTERS.rabbit}</div>
-                        <span class="font-bold text-base text-slate-800">${escapeHtml(item.studentName)}</span>
-                      </div>
-                      <span class="px-3 py-1 rounded-xl ${isCause ? 'bg-amber-100 text-amber-800' : 'bg-pink-100 text-pink-800'} text-xs font-bold">
-                        📢 발표 확대
-                      </span>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    /* --- [교사용] 활동 3: 나의 의견 정리하기 --- */
-    function renderTeacherStep3() {
-      const ranked = getRankedTopics();
-      const topVotes = ranked.length > 0 ? ranked[0].votesCount : 0;
-      const topCandidates = ranked.filter(t => t.votesCount === topVotes);
-      const selectedFinalTopic = state.roomData.topics[state.roomData.meta.activeTopicId] || ranked[0];
-      const opinionList = Object.values(state.roomData.finalOpinions || {});
-
-      return `
-        <div class="space-y-6">
-          <!-- 가장 중요한 최종 문제 배너 -->
-          <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-pink-300 text-center">
-            <span class="inline-block px-4 py-1.5 rounded-full bg-pastel-pink text-pink-800 font-bold text-sm mb-2">
-              🌟 우리 반에서 가장 중요하게 해결할 토의 주제
-            </span>
-            <h2 class="font-title text-3xl md:text-5xl text-slate-800 my-3 break-keep">
-              "${escapeHtml(selectedFinalTopic.text)}"
-            </h2>
-            <p class="text-lg md:text-xl font-bold text-pink-700">
-              "이 문제를 해결하기 위해 여러분은 어떤 의견을 가지고 있나요?"
-            </p>
-
-            <!-- 공동 1위 후보가 여러 개였을 경우 교사가 최종 주제 전환 가능 -->
-            ${topCandidates.length > 1 ? `
-              <div class="mt-4 pt-4 border-t border-pink-100 flex flex-wrap items-center justify-center gap-2">
-                <span class="text-xs font-bold text-slate-500">공동 1위 주제 변경:</span>
-                ${topCandidates.map(cand => `
-                  <button onclick="updateRoomPath('meta/activeTopicId', '${cand.id}')"
-                    class="px-3 py-1 rounded-xl text-xs font-bold border ${cand.id === selectedFinalTopic.id ? 'bg-pink-500 text-white border-pink-600' : 'bg-slate-100 text-slate-700'}">
-                    ${escapeHtml(cand.text)}
-                  </button>
-                `).join('')}
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- 학생들의 최종 의견 & 이유 카드 리스트 -->
-          <div class="flex items-center justify-between px-2">
-            <h3 class="font-title text-2xl text-slate-800">
-              📝 우리 반 친구들의 의견과 이유 (${opinionList.length}명 제출)
-            </h3>
-            <button onclick="changeMainStep(4)" class="cute-btn px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-title text-lg shadow-btn">
-              활동 마무리로 이동 →
-            </button>
-          </div>
-
-          ${opinionList.length === 0 ? `
-            <div class="bg-white/80 rounded-3xl p-12 text-center border-2 border-dashed border-pink-300">
-              <div class="w-20 h-20 mx-auto mb-3 animate-float">${CHARACTERS.rabbit}</div>
-              <p class="font-title text-2xl text-slate-600">친구들이 자신의 의견과 이유를 정성껏 정리하고 있어요!</p>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              ${opinionList.map(item => `
-                <div onclick="openPresentationModal('${escapeHtml(item.studentName)}', '${item.avatar}', '나의 의견과 이유', '${escapeHtml(item.opinion)}', '${escapeHtml(item.reason)}')"
-                  class="cursor-pointer bg-white hover:scale-[1.01] rounded-3xl p-6 shadow-sm hover:shadow-lg border-3 border-pink-200 transition flex flex-col justify-between">
-                  <div class="space-y-3 mb-4">
-                    <div class="p-4 rounded-2xl bg-pastel-pink/50 border border-pink-200">
-                      <span class="text-xs font-bold text-pink-700 block mb-1">💡 제 의견은요</span>
-                      <p class="text-xl font-bold text-slate-800 leading-snug break-keep">"${escapeHtml(item.opinion)}"</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-pastel-blue/50 border border-sky-200">
-                      <span class="text-xs font-bold text-sky-700 block mb-1">🔎 그 이유는요</span>
-                      <p class="text-lg font-bold text-slate-700 leading-snug break-keep">"${escapeHtml(item.reason)}"</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <div class="flex items-center gap-2.5">
-                      <div class="w-9 h-9">${CHARACTERS[item.avatar] || CHARACTERS.rabbit}</div>
-                      <span class="font-bold text-base text-slate-800">${escapeHtml(item.studentName)}</span>
-                    </div>
-                    <span class="px-3 py-1 rounded-xl bg-pink-100 text-pink-800 text-xs font-bold">📢 크게 발표하기</span>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    /* =====================================================================
-       12. 학생용 메인 화면 (현재 진행 중인 활동만 깔끔하게 표시)
-       ===================================================================== */
-    function renderStudentWorkspace() {
-      const meta = state.roomData.meta;
-
-      // 매 활동 시작 시 3가지 기준 화면 동기화
-      if (meta.subStep === 'criteria' && meta.step !== 4) {
-        return renderCriteriaHeroBox(false);
-      }
-
-      if (meta.step === 1) return renderStudentStep1();
-      if (meta.step === 2) return renderStudentStep2();
-      if (meta.step === 3) return renderStudentStep3();
-      if (meta.step === 4) return renderSummaryScreen(false);
-      return '';
-    }
-
-    /* --- [학생용] 활동 1 --- */
-    function renderStudentStep1() {
-      const meta = state.roomData.meta;
-      const remaining = getRemainingTopics();
-      const ranked = getRankedTopics();
-      const votes = state.roomData.currentVotes || {};
-      const myVote = votes[state.studentId];
-
-      // 1-A. 투표 화면
-      if (meta.subStep === 'vote') {
-        const totalVotes = Object.keys(votes).length;
-        const voteCounts = {};
-        remaining.forEach(t => voteCounts[t.id] = 0);
-        Object.values(votes).forEach(tid => { if (voteCounts[tid] !== undefined) voteCounts[tid]++; });
-
-        return `
-          <div class="max-w-3xl mx-auto space-y-5">
-            <div class="bg-white rounded-3xl p-5 shadow-soft border-4 border-amber-300 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 shrink-0">${CHARACTERS.hamster}</div>
-                <div>
-                  <span class="text-xs font-bold text-amber-700">${ranked.length + 1}순위 토의 주제 고르기</span>
-                  <h2 class="font-title text-xl md:text-2xl text-slate-800">가장 토의하고 싶은 주제를 1개 눌러 주세요!</h2>
-                </div>
-              </div>
-              ${meta.isVotingOpen ? `
-                <div class="px-4 py-2 rounded-2xl bg-rose-100 text-rose-700 font-title text-2xl shrink-0">
-                  <span id="vote-timer-display">${state.localRemainingSec}초</span>
-                </div>
-              ` : `
-                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs shrink-0">투표 대기중</span>
-              `}
-            </div>
-
-            ${!meta.isVotingOpen && !myVote ? `
-              <div class="bg-pastel-yellow rounded-3xl p-6 text-center border-2 border-amber-300">
-                <p class="font-title text-xl text-amber-900">선생님이 투표를 시작하면 선택할 수 있어요! 잠시만 기다려 주세요 😊</p>
-              </div>
-            ` : ''}
-
-            ${myVote ? `
-              <div class="bg-emerald-50 rounded-2xl p-4 text-center border-2 border-emerald-300 text-emerald-900 font-bold">
-                ✅ 투표를 완료했어요! 친구들의 실시간 선택 현황을 함께 보아요.
-              </div>
-            ` : ''}
-
-            <div class="grid grid-cols-1 gap-3">
-              ${remaining.map(topic => {
-                const isSelected = myVote === topic.id;
-                const canClick = meta.isVotingOpen && !myVote;
-                const count = voteCounts[topic.id] || 0;
-                const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-
-                return `
-                  <button ${canClick ? `onclick="submitStudentVote('${topic.id}')"` : 'disabled'}
-                    class="w-full text-left p-5 rounded-3xl border-4 transition-all relative overflow-hidden
-                    ${isSelected 
-                      ? 'bg-amber-100 border-amber-500 shadow-md' 
-                      : canClick 
-                        ? 'bg-white hover:bg-pastel-yellow/60 border-slate-200 hover:border-amber-300 cursor-pointer shadow-sm' 
-                        : 'bg-white/90 border-slate-200 opacity-90'}">
-                    <div class="flex items-center justify-between gap-3 relative z-10">
-                      <div class="flex items-center gap-3">
-                        <span class="text-2xl">${topic.icon}</span>
-                        <span class="font-title text-lg md:text-2xl text-slate-800">${escapeHtml(topic.text)}</span>
-                      </div>
-                      ${(myVote || !meta.isVotingOpen) ? `
-                        <span class="px-3 py-1 rounded-xl bg-sky-100 text-sky-900 font-title text-lg shrink-0">${count}표</span>
-                      ` : `
-                        <span class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-bold text-sm shrink-0">선택</span>
-                      `}
-                    </div>
-                    ${(myVote || !meta.isVotingOpen) ? `
-                      <div class="mt-3 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                      </div>
-                    ` : ''}
-                  </button>
-                `;
-              }).join('')}
             </div>
           </div>
         `;
-      }
+      }).join('');
 
-      // 1-B. 투표 결과 대기 화면
-      if (meta.subStep === 'result') {
-        const winner = state.roomData.topics[meta.activeTopicId];
-        return `
-          <div class="max-w-2xl mx-auto bg-white rounded-3xl p-8 shadow-soft border-4 border-amber-300 text-center my-6">
-            <div class="w-24 h-24 mx-auto mb-3 animate-float">${CHARACTERS.bear}</div>
-            <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-bold text-sm">투표 결과 발표!</span>
-            <h2 class="font-title text-2xl md:text-4xl text-slate-800 my-4 break-keep">
-              "${escapeHtml(winner ? winner.text : '집계 중...')}"
-            </h2>
-            <p class="text-slate-600 font-bold">선생님 화면에서 전체 투표 결과를 함께 확인해 보아요!</p>
-          </div>
-        `;
-      }
-
-      // 1-C. 토의해야 하는 이유 작성 화면
-      if (meta.subStep === 'reason') {
-        const activeTopic = state.roomData.topics[meta.activeTopicId];
-        const reasonList = Object.values(state.roomData.reasons[activeTopic.id] || {});
-        const mySubmitted = reasonList.find(r => r.studentId === state.studentId);
-        const draftKey = `reason_${activeTopic.id}`;
-
-        return `
-          <div class="max-w-3xl mx-auto space-y-6">
-            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-sky-300">
-              <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-xs">선정된 토의 주제</span>
-              <h2 class="font-title text-2xl md:text-3xl text-slate-800 mt-2 mb-4">
-                "${escapeHtml(activeTopic.text)}"
-              </h2>
-
-              <div class="p-4 rounded-2xl bg-pastel-blue/70 border border-sky-200 mb-5">
-                <h3 class="font-title text-xl text-sky-950 mb-2">💬 우리는 왜 이 주제를 토의해야 할까요?</h3>
-                <ul class="text-sm text-sky-900 space-y-1 font-medium">
-                  <li>• 이 문제가 왜 중요하다고 생각하나요?</li>
-                  <li>• 이 문제를 해결하면 우리 반에 무엇이 좋을까요?</li>
-                  <li>• 왜 우리 반 친구들과 함께 이야기해 봐야 할까요?</li>
-                </ul>
-              </div>
-
-              ${mySubmitted ? `
-                <div class="p-6 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center">
-                  <div class="text-3xl mb-2">🎉</div>
-                  <p class="font-title text-xl text-emerald-900 mb-2">내 생각을 멋지게 제출했어요!</p>
-                  <p class="bg-white p-4 rounded-xl border border-emerald-200 font-bold text-slate-800">"${escapeHtml(mySubmitted.text)}"</p>
-                </div>
-              ` : `
-                <textarea id="stu-reason-input" rows="4" oninput="saveDraft('${draftKey}', this.value)"
-                  placeholder="여기에 나의 생각을 자유롭게 적어 주세요..."
-                  class="w-full p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white outline-none text-lg font-medium resize-none">${escapeHtml(getDraft(draftKey))}</textarea>
-                <button onclick="submitStudentReason('${activeTopic.id}', '${draftKey}')"
-                  class="cute-btn w-full mt-4 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-title text-2xl shadow-btn">
-                  선생님 화면으로 보내기 🚀
-                </button>
-              `}
-            </div>
-
-            <!-- 친구들의 의견 실시간 보기 -->
-            <div class="bg-white/90 rounded-3xl p-6 border-2 border-slate-200">
-              <h4 class="font-title text-lg text-slate-700 mb-3">👀 친구들이 올린 이유 (${reasonList.length}개)</h4>
-              <div class="space-y-2.5">
-                ${reasonList.map(item => `
-                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                    <div class="w-8 h-8 shrink-0">${CHARACTERS[item.avatar] || CHARACTERS.rabbit}</div>
-                    <div>
-                      <span class="text-xs font-bold text-slate-500">${escapeHtml(item.studentName)}</span>
-                      <p class="font-bold text-slate-800">${escapeHtml(item.text)}</p>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-      return '';
+      highlightCurrentSchedule();
     }
 
-    function submitStudentVote(topicId) {
-      if (!state.roomData.meta.isVotingOpen) {
-        showToast("이미 투표가 종료되었습니다.", "warning");
-        return;
-      }
-      if (state.roomData.currentVotes && state.roomData.currentVotes[state.studentId]) {
-        showToast("이미 투표를 완료했습니다!", "warning");
-        return;
-      }
-      updateRoomPath(`currentVotes/${state.studentId}`, topicId);
-      showToast("소중한 한 표가 반영되었어요!", "success");
-    }
+    function highlightCurrentSchedule() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentTimeStr = `${hh}:${mm}`;
 
-    function submitStudentReason(topicId, draftKey) {
-      const el = document.getElementById('stu-reason-input');
-      const text = el ? el.value.trim() : '';
-      if (!text) {
-        showToast("토의해야 하는 이유를 먼저 작성해 주세요!", "warning");
-        return;
-      }
-      pushRoomItem(`reasons/${topicId}`, {
-        studentId: state.studentId,
-        studentName: state.studentName,
-        avatar: state.studentAvatar,
-        text: text,
-        createdAt: Date.now()
+      document.querySelectorAll('.card-box').forEach(box => {
+        box.classList.remove('border-2', 'border-cyan-500', 'bg-cyan-50/40', 'shadow-lg');
+        const badge = box.querySelector('.status-badge');
+        if (badge) badge.remove();
       });
-      clearDraft(draftKey);
-      showToast("의견이 성공적으로 제출되었습니다!", "success");
+
+      // 2026년 12월 15일 ~ 16일 실제 날짜인 경우 실시간 하이라이트
+      if (year !== 2026 || month !== 12 || (date !== 15 && date !== 16)) {
+        document.getElementById('realtimeStatusText').innerText = `스키캠프 기간(2026.12.15 ~ 12.16)에 맞춰 실시간 진행 일정이 자동으로 표시됩니다.`;
+        return;
+      }
+
+      const todayTab = date === 15 ? 1 : 2;
+      if (activeDayTab !== todayTab) {
+        document.getElementById('realtimeStatusText').innerText = `오늘(12/${date})은 ${todayTab}일차입니다. [${todayTab}일차] 탭에서 실시간 일정을 확인할 수 있습니다.`;
+        return;
+      }
+
+      document.getElementById('realtimeStatusText').innerText = `현재 시각 (${currentTimeStr}) 기준 실시간 진행 일정을 안내합니다.`;
+
+      const items = scheduleData[activeDayTab] || [];
+      let activeIndex = -1;
+      for (let i = 0; i < items.length; i++) {
+        if (currentTimeStr >= items[i].start) {
+          activeIndex = i;
+        }
+      }
+
+      if (activeIndex !== -1) {
+        const activeCard = document.getElementById(`schedule-item-${activeDayTab}-${activeIndex}`);
+        if (activeCard) {
+          const cardBox = activeCard.querySelector('.card-box');
+          if (cardBox) {
+            cardBox.classList.add('border-2', 'border-cyan-500', 'bg-cyan-50/40', 'shadow-lg');
+            const titleEl = cardBox.querySelector('h4');
+            if (titleEl && !titleEl.querySelector('.status-badge')) {
+              titleEl.insertAdjacentHTML('beforeend', ` <span class="status-badge bg-cyan-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ml-2"><i class="fa-solid fa-signal mr-1"></i>진행 중</span>`);
+            }
+          }
+        }
+      }
     }
 
-    /* --- [학생용] 활동 2: 문제의 원인과 영향 생각하기 --- */
-    function renderStudentStep2() {
-      const meta = state.roomData.meta;
-      const ranked = getRankedTopics();
-      const idx = meta.step2TopicIndex || 0;
-      const currentTopic = ranked[idx] || ranked[0];
-      const isCause = meta.subStep !== 'effect';
+    function checkCurrentSchedule() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
 
-      const targetMap = isCause ? state.roomData.causes : state.roomData.effects;
-      const list = Object.values((targetMap && targetMap[currentTopic.id]) || {});
-      const mySubmitted = list.find(item => item.studentId === state.studentId);
-      const draftKey = `step2_${isCause ? 'cause' : 'effect'}_${currentTopic.id}`;
+      let targetDay = 1;
+      if (year === 2026 && month === 12 && date === 16) {
+        targetDay = 2;
+      }
+      switchDayTab(targetDay);
 
-      return `
-        <div class="max-w-3xl mx-auto space-y-6">
-          <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 ${isCause ? 'border-amber-300' : 'border-pink-300'}">
-            <div class="inline-block px-3 py-1 rounded-full ${isCause ? 'bg-amber-100 text-amber-900' : 'bg-pink-100 text-pink-900'} font-bold text-xs mb-2">
-              ${currentTopic.rank}순위 주제 · ${isCause ? '1단계: 문제의 원인 생각하기' : '2단계: 우리에게 주는 영향 생각하기'}
-            </div>
-            <h2 class="font-title text-2xl md:text-3xl text-slate-800 mb-4">
-              주제: ${escapeHtml(currentTopic.text)}
-            </h2>
+      setTimeout(() => {
+        const activeCard = document.querySelector('.border-cyan-500');
+        if (activeCard) {
+          activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast("현재 진행 중인 일정으로 이동했습니다!");
+        } else {
+          showToast(`${targetDay}일차 전체 일정을 확인합니다.`);
+        }
+      }, 100);
+    }
 
-            <div class="p-4 rounded-2xl ${isCause ? 'bg-pastel-yellow border-amber-200' : 'bg-pastel-pink border-pink-200'} border-2 mb-5">
-              <h3 class="font-title text-xl md:text-2xl text-slate-800">
-                ${isCause ? '🤔 "이런 문제가 생기는 이유는 무엇일까요?"' : '😟 "이 문제가 계속되면 우리에게 어떤 영향을 줄까요?"'}
-              </h3>
-            </div>
+    // ================= 2. 방 배정 렌더링 & 필터 =================
+    function setRoomFilter(category, val) {
+      roomFilters[category] = val;
+      const groupId = category === 'gender' ? 'roomGenderFilterGroup' : 'roomCodeFilterGroup';
+      const groupEl = document.getElementById(groupId);
+      if (groupEl) {
+        groupEl.querySelectorAll('button').forEach(btn => {
+          if (btn.getAttribute(`data-${category}`) === val) {
+            btn.className = 'filter-btn active bg-slate-800 text-white px-3 py-1.5 rounded-lg font-medium text-xs transition';
+          } else {
+            btn.className = 'filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition';
+          }
+        });
+      }
+      filterRooms();
+    }
 
-            ${mySubmitted ? `
-              <div class="p-6 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center">
-                <p class="font-title text-xl text-emerald-900 mb-2">✅ 내 생각을 선생님 화면으로 보냈어요!</p>
-                <p class="bg-white p-4 rounded-xl border border-emerald-200 font-bold text-slate-800">"${escapeHtml(mySubmitted.text)}"</p>
+    function clearRoomSearch() {
+      document.getElementById('roomSearchInput').value = '';
+      filterRooms();
+    }
+
+    function resetRoomFilters() {
+      document.getElementById('roomSearchInput').value = '';
+      setRoomFilter('gender', 'ALL');
+      setRoomFilter('code', 'ALL');
+    }
+
+    function filterRooms() {
+      const searchVal = document.getElementById('roomSearchInput').value.trim();
+      const clearBtn = document.getElementById('clearRoomSearchBtn');
+      if (searchVal) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const keywords = searchVal ? searchVal.split(/\s+/).filter(k => k) : [];
+
+      const filtered = roomData.filter(room => {
+        if (roomFilters.gender !== 'ALL' && room.gender !== roomFilters.gender) return false;
+        if (roomFilters.code !== 'ALL' && room.code !== roomFilters.code) return false;
+
+        if (keywords.length > 0) {
+          return keywords.some(kw => {
+            const cleanKw = kw.replace(/방$/, '').toUpperCase();
+            const matchName = room.members.some(m => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, '')));
+            const matchCode = room.code === cleanKw || room.roomName.toUpperCase().includes(kw.toUpperCase());
+            const matchComp = room.composition.includes(kw);
+            return matchName || matchCode || matchComp;
+          });
+        }
+        return true;
+      });
+
+      renderRooms(filtered, keywords);
+    }
+
+    function renderRooms(rooms, keywords = []) {
+      const container = document.getElementById('roomsContainer');
+      const noResults = document.getElementById('noRoomResults');
+      const countEl = document.getElementById('roomResultCount');
+
+      countEl.innerText = `${rooms.length}개 방`;
+
+      if (rooms.length === 0) {
+        container.classList.add('hidden');
+        noResults.classList.remove('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      noResults.classList.add('hidden');
+
+      container.innerHTML = rooms.map(room => {
+        const membersHtml = room.members.map(m => {
+          const isLeader = m === room.leader;
+          const isMatched = keywords.some(kw => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, '')));
+          const highlightClass = isMatched ? 'bg-yellow-200 text-yellow-900 px-1 rounded' : '';
+
+          if (isLeader) {
+            return `
+              <div class="flex items-center justify-between bg-amber-50 p-2.5 rounded-xl border border-amber-300 shadow-2xs">
+                <div class="flex items-center space-x-2">
+                  <div class="w-7 h-7 rounded-full bg-amber-400 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+                    <i class="fa-solid fa-crown"></i>
+                  </div>
+                  <span class="text-sm font-extrabold text-slate-900 ${highlightClass}">${m}</span>
+                </div>
+                <span class="text-[10px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">방장</span>
               </div>
-            ` : `
-              <textarea id="stu-step2-input" rows="4" oninput="saveDraft('${draftKey}', this.value)"
-                placeholder="${isCause ? '문제가 생기는 까닭을 적어 보세요...' : '우리 반 친구들에게 어떤 일이 생길지 적어 보세요...'}"
-                class="w-full p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:bg-white outline-none text-lg font-medium resize-none">${escapeHtml(getDraft(draftKey))}</textarea>
-              <button onclick="submitStudentStep2('${currentTopic.id}', ${isCause}, '${draftKey}')"
-                class="cute-btn w-full mt-4 py-4 rounded-2xl ${isCause ? 'bg-amber-400 hover:bg-amber-500 text-slate-900' : 'bg-pink-500 hover:bg-pink-600 text-white'} font-title text-2xl shadow-btn">
-                제출하기 ✨
+            `;
+          }
+
+          return `
+            <div class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <div class="w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs text-slate-400">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <span class="text-sm font-semibold text-slate-800 ${highlightClass}">${m}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 ${room.accentBorder} shadow-sm hover:shadow-md transition duration-200 overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="p-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-black text-xl text-slate-900">${room.roomName}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full border font-bold ${room.badgeBg}">${room.genderLabel}</span>
+                  </div>
+                  <span class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
+                    총 ${room.count}명
+                  </span>
+                </div>
+                <!-- 추가정보: 평형 및 학년 배정 구성 -->
+                <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 mt-2">
+                  <span class="bg-sky-50 text-sky-800 border border-sky-200 font-semibold px-2 py-0.5 rounded-md">
+                    <i class="fa-solid fa-house-chimney mr-1 text-sky-500"></i>${room.roomSize}
+                  </span>
+                  <span class="bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded-md">
+                    ${room.composition}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-4">
+                <p class="text-xs text-slate-400 font-semibold mb-2">배정 명단 (방장: ${room.leader})</p>
+                <div class="grid grid-cols-2 gap-2">
+                  ${membersHtml}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs">
+              <span class="text-slate-500 font-medium"><i class="fa-solid fa-crown text-amber-500 mr-1"></i>방장: <b>${room.leader}</b></span>
+              <button onclick="copyRoomInfo('${room.roomName}', '${room.roomSize}', '${room.composition}', '${room.leader}', '${room.members.join(', ')}')" class="text-sky-600 hover:text-sky-700 font-semibold flex items-center gap-1">
+                <i class="fa-regular fa-copy"></i> 명단 복사
               </button>
-            `}
-          </div>
-
-          <!-- 친구들 답변 실시간 확인 -->
-          <div class="bg-white/90 rounded-3xl p-6 border-2 border-slate-200">
-            <h4 class="font-title text-lg text-slate-700 mb-3">친구들의 생각 (${list.length}개)</h4>
-            <div class="space-y-2.5">
-              ${list.map(item => `
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                  <div class="w-8 h-8 shrink-0">${CHARACTERS[item.avatar] || CHARACTERS.rabbit}</div>
-                  <div>
-                    <span class="text-xs font-bold text-slate-500">${escapeHtml(item.studentName)}</span>
-                    <p class="font-bold text-slate-800">${escapeHtml(item.text)}</p>
-                  </div>
-                </div>
-              `).join('')}
             </div>
           </div>
-        </div>
-      `;
+        `;
+      }).join('');
     }
 
-    function submitStudentStep2(topicId, isCause, draftKey) {
-      const el = document.getElementById('stu-step2-input');
-      const text = el ? el.value.trim() : '';
-      if (!text) {
-        showToast("내용을 입력한 뒤 제출해 주세요!", "warning");
-        return;
-      }
-      const folder = isCause ? 'causes' : 'effects';
-      pushRoomItem(`${folder}/${topicId}`, {
-        studentId: state.studentId,
-        studentName: state.studentName,
-        avatar: state.studentAvatar,
-        text: text,
-        createdAt: Date.now()
+    // ================= 3. 스키 상·중·하 그룹 배치 렌더링 =================
+    function setSkillFilter(level) {
+      activeSkillFilter = level;
+      document.querySelectorAll('#skillGroupFilter button').forEach(btn => {
+        if (btn.getAttribute('data-skill') === level) {
+          btn.className = 'skill-btn active bg-slate-800 text-white px-3.5 py-1.5 rounded-lg font-medium text-xs transition';
+        } else {
+          btn.className = 'skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition';
+        }
       });
-      clearDraft(draftKey);
-      showToast("제출이 완료되었습니다!", "success");
+      renderGroups();
     }
 
-    /* --- [학생용] 활동 3: 나의 의견 정리하기 --- */
-    function renderStudentStep3() {
-      const ranked = getRankedTopics();
-      const selectedFinalTopic = state.roomData.topics[state.roomData.meta.activeTopicId] || ranked[0];
-      const opinionList = Object.values(state.roomData.finalOpinions || {});
-      const mySubmitted = opinionList.find(item => item.studentId === state.studentId);
+    function clearGroupSearch() {
+      document.getElementById('groupSearchInput').value = '';
+      renderGroups();
+    }
 
-      return `
-        <div class="max-w-3xl mx-auto space-y-6">
-          <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-pink-300">
-            <span class="px-3 py-1 rounded-full bg-pastel-pink text-pink-800 font-bold text-xs">최종 토의 주제</span>
-            <h2 class="font-title text-2xl md:text-3xl text-slate-800 mt-2 mb-3">
-              "${escapeHtml(selectedFinalTopic.text)}"
-            </h2>
-            <p class="font-bold text-pink-700 text-lg mb-6">
-              "이 문제를 해결하기 위해 여러분은 어떤 의견을 가지고 있나요?"
-            </p>
+    function renderGroups() {
+      const container = document.getElementById('groupsContainer');
+      const searchVal = document.getElementById('groupSearchInput').value.trim();
+      const clearBtn = document.getElementById('clearGroupSearchBtn');
+      if (searchVal) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
 
-            ${mySubmitted ? `
-              <div class="p-6 rounded-2xl bg-emerald-50 border-2 border-emerald-300 space-y-3">
-                <p class="font-title text-xl text-emerald-900 text-center">🌟 나의 의견과 이유를 멋지게 정리했어요!</p>
-                <div class="bg-white p-4 rounded-xl border border-emerald-200">
-                  <div class="text-xs font-bold text-pink-600">제 의견은</div>
-                  <p class="font-bold text-lg text-slate-800">${escapeHtml(mySubmitted.opinion)}</p>
-                </div>
-                <div class="bg-white p-4 rounded-xl border border-emerald-200">
-                  <div class="text-xs font-bold text-sky-600">그 이유는</div>
-                  <p class="font-bold text-lg text-slate-800">${escapeHtml(mySubmitted.reason)}</p>
-                </div>
-              </div>
-            ` : `
-              <div class="space-y-5">
-                <div class="p-5 rounded-2xl bg-pastel-pink/40 border-2 border-pink-200">
-                  <label class="block font-title text-xl text-slate-800 mb-2">
-                    1. 제 의견은 __________________ 입니다.
-                  </label>
-                  <textarea id="stu-final-opinion" rows="3" oninput="saveDraft('final_opinion', this.value)"
-                    placeholder="문제를 해결할 수 있는 좋은 방법을 적어 보세요 (예: 체육 부장이 제비뽑기로 팀을 나누면 좋겠습니다)"
-                    class="w-full p-4 rounded-xl bg-white border-2 border-pink-200 focus:border-pink-400 outline-none text-lg font-medium resize-none">${escapeHtml(getDraft('final_opinion'))}</textarea>
-                </div>
+      const keywords = searchVal ? searchVal.split(/\s+/).filter(k => k) : [];
 
-                <div class="p-5 rounded-2xl bg-pastel-blue/40 border-2 border-sky-200">
-                  <label class="block font-title text-xl text-slate-800 mb-2">
-                    2. 그 이유는 __________________ 이기 때문입니다.
-                  </label>
-                  <textarea id="stu-final-reason" rows="3" oninput="saveDraft('final_reason', this.value)"
-                    placeholder="그렇게 생각한 까닭을 적어 보세요 (예: 누구도 불만 없이 공평하게 경기를 할 수 있기 때문입니다)"
-                    class="w-full p-4 rounded-xl bg-white border-2 border-sky-200 focus:border-sky-400 outline-none text-lg font-medium resize-none">${escapeHtml(getDraft('final_reason'))}</textarea>
-                </div>
+      const filteredGroups = skiGroupData.filter(g => {
+        if (activeSkillFilter !== 'ALL' && g.level !== activeSkillFilter) return false;
+        if (keywords.length > 0) {
+          return keywords.some(kw => g.members.some(m => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, ''))));
+        }
+        return true;
+      });
 
-                <button onclick="submitStudentFinalOpinion()"
-                  class="cute-btn w-full py-4 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white font-title text-2xl shadow-btn">
-                  나의 의견 발표판에 올리기 🎉
-                </button>
-              </div>
-            `}
+      if (filteredGroups.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+            <p class="text-slate-600 font-bold mb-1">검색된 학생이 없습니다</p>
+            <p class="text-xs text-slate-400">이름을 다시 확인해 주세요.</p>
           </div>
-        </div>
-      `;
-    }
-
-    function submitStudentFinalOpinion() {
-      const op = document.getElementById('stu-final-opinion').value.trim();
-      const re = document.getElementById('stu-final-reason').value.trim();
-      if (!op || !re) {
-        showToast("의견과 이유를 모두 작성해 주세요!", "warning");
+        `;
         return;
       }
-      pushRoomItem('finalOpinions', {
-        studentId: state.studentId,
-        studentName: state.studentName,
-        avatar: state.studentAvatar,
-        opinion: op,
-        reason: re,
-        createdAt: Date.now()
-      });
-      clearDraft('final_opinion');
-      clearDraft('final_reason');
-      showToast("나의 의견이 성공적으로 등록되었습니다!", "success");
-    }
 
-    /* =====================================================================
-       13. 4단계 마무리 화면 (전체 수업 결과 정리 + 학생 배움 성찰 + CSV 다운로드)
-       ===================================================================== */
-    function renderSummaryScreen(isTeacher) {
-      const ranked = getRankedTopics();
-      const finalTopic = state.roomData.topics[state.roomData.meta.activeTopicId] || ranked[0];
-      const finalOpinions = Object.values(state.roomData.finalOpinions || {});
-      const reflections = Object.values(state.roomData.reflections || {});
-      const myReflection = reflections.find(r => r.studentId === state.studentId);
+      container.innerHTML = filteredGroups.map(group => {
+        const membersHtml = group.members.map(m => {
+          const isMatched = keywords.some(kw => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, '')));
+          const activeStyle = isMatched
+            ? 'bg-yellow-300 text-slate-950 border-yellow-500 font-extrabold scale-105 shadow-sm'
+            : `bg-white text-slate-800 ${group.chipBorder} font-semibold`;
 
-      return `
-        <div class="space-y-8">
-          <!-- 상단 축하 배너 -->
-          <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-emerald-300 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-20 h-20 shrink-0 animate-float">${CHARACTERS.rabbit}</div>
-              <div>
-                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">4단계 · 활동 마무리</span>
-                <h2 class="font-title text-3xl md:text-4xl text-slate-800 mt-1">우리 반 토의 활동 한눈에 보기</h2>
-                <p class="text-slate-600 font-medium">오늘 우리가 함께 정한 주제와 소중한 의견들을 정리했어요!</p>
-              </div>
+          return `
+            <div class="px-3.5 py-2.5 rounded-xl border ${activeStyle} text-sm flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-person-skiing text-xs opacity-50"></i>
+              <span>${m}</span>
             </div>
+          `;
+        }).join('');
 
-            ${isTeacher ? `
-              <button onclick="downloadResultsCSV()" class="cute-btn px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-title text-xl shadow-btn flex items-center gap-2 shrink-0">
-                <i data-lucide="download" class="w-6 h-6"></i> 전체 결과 CSV 다운로드
+        return `
+          <div class="rounded-2xl border ${group.themeBg} p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200/70">
+              <div class="flex items-center gap-2.5">
+                <span class="${group.badgeClass} text-sm sm:text-base font-black px-3.5 py-1 rounded-xl shadow-xs">
+                  ${group.title}
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-700 bg-white px-3 py-1 rounded-lg border border-slate-200">
+                  인원 ${group.count}명
+                </span>
+              </div>
+              <button onclick="copyGroupInfo('${group.title}', '${group.members.join(', ')}')" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
+                <i class="fa-regular fa-copy mr-1"></i>복사
               </button>
-            ` : ''}
-          </div>
-
-          <!-- 학생용 배움 성찰 작성 (교사 화면에서는 성찰 결과 확인) -->
-          ${!isTeacher ? `
-            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border-4 border-amber-300">
-              <h3 class="font-title text-2xl text-slate-800 mb-4 flex items-center gap-2">
-                <span>🌱 오늘의 활동을 되돌아보아요</span>
-              </h3>
-              ${myReflection ? `
-                <div class="p-6 rounded-2xl bg-pastel-yellow border-2 border-amber-300 space-y-2">
-                  <p class="font-title text-xl text-amber-900 mb-2">✨ 오늘 배움 일기를 완료했어요!</p>
-                  <p class="text-sm font-bold text-slate-700">• 배운 내용: ${escapeHtml(myReflection.learned)}</p>
-                  <p class="text-sm font-bold text-slate-700">• 새롭게 알게 된 점: ${escapeHtml(myReflection.realized)}</p>
-                  <p class="text-sm font-bold text-slate-700">• 느낀 점: ${escapeHtml(myReflection.felt)}</p>
-                </div>
-              ` : `
-                <div class="space-y-4">
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">1. 오늘 배운 내용은 무엇인가요?</label>
-                    <input id="ref-learned" type="text" placeholder="예: 토의 주제를 정하는 세 가지 기준을 배웠습니다." class="w-full p-3.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 outline-none" />
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">2. 오늘 새롭게 알게 된 점은 무엇인가요?</label>
-                    <input id="ref-realized" type="text" placeholder="예: 친구들마다 문제에 대해 생각하는 이유가 다양하다는 것을 알게 되었습니다." class="w-full p-3.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 outline-none" />
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">3. 오늘 활동을 하면서 느낀 점은 무엇인가요?</label>
-                    <input id="ref-felt" type="text" placeholder="예: 우리 반 문제를 직접 해결할 수 있어서 뿌듯했습니다." class="w-full p-3.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 outline-none" />
-                  </div>
-                  <button onclick="submitStudentReflection()" class="cute-btn w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-xl shadow-btn">
-                    배움 성찰 제출하기 🍀
-                  </button>
-                </div>
-              `}
             </div>
-          ` : ''}
-
-          <!-- 1. 우리 반이 선정한 토의 주제 순위 & 이유/원인/영향 정리 -->
-          <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200">
-            <h3 class="font-title text-2xl text-slate-800 mb-4">🏆 우리 반이 선정한 토의 주제 순위 및 탐구 내용</h3>
-            ${ranked.length === 0 ? `<p class="text-slate-500">아직 순위가 확정된 주제가 없습니다.</p>` : `
-              <div class="space-y-4">
-                ${ranked.map(t => {
-                  const rList = Object.values(state.roomData.reasons[t.id] || {});
-                  const cList = Object.values(state.roomData.causes[t.id] || {});
-                  const eList = Object.values(state.roomData.effects[t.id] || {});
-                  return `
-                    <div class="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200">
-                      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span class="font-title text-xl text-slate-800">
-                          <span class="px-3 py-1 rounded-xl bg-amber-300 text-slate-900 text-sm mr-2">${t.rank}순위</span>
-                          ${escapeHtml(t.text)}
-                        </span>
-                        <span class="text-sm font-bold text-slate-500">득표: ${t.votesCount}표</span>
-                      </div>
-                      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-                        <div class="bg-white p-3 rounded-xl border border-sky-100">
-                          <div class="font-bold text-sky-700 mb-1">💬 토의해야 하는 이유 (${rList.length})</div>
-                          <ul class="space-y-1 text-slate-600 max-h-28 overflow-y-auto">
-                            ${rList.length ? rList.map(i => `<li>• ${escapeHtml(i.text)} <span class="text-xs text-slate-400">(${escapeHtml(i.studentName)})</span></li>`).join('') : '<li class="text-slate-400">작성된 내용 없음</li>'}
-                          </ul>
-                        </div>
-                        <div class="bg-white p-3 rounded-xl border border-amber-100">
-                          <div class="font-bold text-amber-700 mb-1">🤔 문제의 원인 (${cList.length})</div>
-                          <ul class="space-y-1 text-slate-600 max-h-28 overflow-y-auto">
-                            ${cList.length ? cList.map(i => `<li>• ${escapeHtml(i.text)} <span class="text-xs text-slate-400">(${escapeHtml(i.studentName)})</span></li>`).join('') : '<li class="text-slate-400">작성된 내용 없음</li>'}
-                          </ul>
-                        </div>
-                        <div class="bg-white p-3 rounded-xl border border-pink-100">
-                          <div class="font-bold text-pink-700 mb-1">⚡ 우리에게 주는 영향 (${eList.length})</div>
-                          <ul class="space-y-1 text-slate-600 max-h-28 overflow-y-auto">
-                            ${eList.length ? eList.map(i => `<li>• ${escapeHtml(i.text)} <span class="text-xs text-slate-400">(${escapeHtml(i.studentName)})</span></li>`).join('') : '<li class="text-slate-400">작성된 내용 없음</li>'}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
-
-          <!-- 2. 최종 토의 주제 및 친구들의 의견과 이유 -->
-          <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-pink-200">
-            <h3 class="font-title text-2xl text-pink-900 mb-2">🌟 최종 토의 주제와 우리 반 의견 모음</h3>
-            <p class="font-bold text-lg text-slate-700 mb-4">주제: "${escapeHtml(finalTopic ? finalTopic.text : '미정')}"</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${finalOpinions.length === 0 ? `<p class="text-slate-500">제출된 최종 의견이 없습니다.</p>` : finalOpinions.map(op => `
-                <div class="p-4 rounded-2xl bg-pastel-pink/30 border border-pink-200">
-                  <div class="font-bold text-pink-800 text-xs mb-1">${escapeHtml(op.studentName)}</div>
-                  <p class="font-bold text-slate-800">의견: ${escapeHtml(op.opinion)}</p>
-                  <p class="text-sm text-slate-600 mt-1">이유: ${escapeHtml(op.reason)}</p>
-                </div>
-              `).join('')}
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+              ${membersHtml}
             </div>
           </div>
-
-          <!-- 3. 교사 화면에서 보는 학생 배움 성찰 모음 -->
-          ${isTeacher ? `
-            <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-emerald-200">
-              <h3 class="font-title text-2xl text-emerald-900 mb-4">🍀 친구들의 오늘 배움 성찰 (${reflections.length}명)</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${reflections.length === 0 ? `<p class="text-slate-500">학생들이 배움 성찰을 작성하면 이곳에 표시됩니다.</p>` : reflections.map(rf => `
-                  <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-sm space-y-1">
-                    <div class="font-bold text-emerald-900 text-base">${escapeHtml(rf.studentName)}</div>
-                    <p><strong>배운 내용:</strong> ${escapeHtml(rf.learned)}</p>
-                    <p><strong>알게 된 점:</strong> ${escapeHtml(rf.realized)}</p>
-                    <p><strong>느낀 점:</strong> ${escapeHtml(rf.felt)}</p>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `;
+        `;
+      }).join('');
     }
 
-    function submitStudentReflection() {
-      const learned = document.getElementById('ref-learned').value.trim();
-      const realized = document.getElementById('ref-realized').value.trim();
-      const felt = document.getElementById('ref-felt').value.trim();
+    // ================= 4. 모달, 이미지 저장 및 복사 유틸 =================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
 
-      if (!learned || !realized || !felt) {
-        showToast("세 가지 질문에 모두 답을 적어 주세요!", "warning");
-        return;
-      }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
 
-      pushRoomItem('reflections', {
-        studentId: state.studentId,
-        studentName: state.studentName,
-        avatar: state.studentAvatar,
-        learned,
-        realized,
-        felt,
-        createdAt: Date.now()
+    function downloadCapture(elementId, fileName) {
+      const area = document.getElementById(elementId);
+      showToast("이미지를 생성하는 중입니다...");
+      html2canvas(area, { scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast("이미지가 저장되었습니다!");
+      }).catch(() => {
+        showToast("이미지 저장 중 오류가 발생했습니다.");
       });
-      showToast("오늘의 배움 성찰이 저장되었습니다!", "success");
     }
 
-    /* =====================================================================
-       14. 앱 부트스트랩 실행
-       ===================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      initDatabaseConnection();
-      renderApp();
-    });
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      showToast(successMsg);
+    }
+
+    function copyRoomInfo(roomName, size, comp, leader, members) {
+      const text = `[2026 공현진 스키캠프 방배정]\n- 객실: ${roomName} (${size})\n- 구성: ${comp}\n- 방장: ${leader}\n- 전체명단: ${members}`;
+      copyText(text, `${roomName} 정보가 복사되었습니다!`);
+    }
+
+    function copyGroupInfo(title, members) {
+      const text = `[2026 공현진 스키캠프 강습 조]\n- 그룹: ${title}\n- 학생 명단: ${members}`;
+      copyText(text, `${title} 명단이 복사되었습니다!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    // 초기화
+    window.onload = function() {
+      renderSchedule();
+      filterRooms();
+      renderGroups();
+      setInterval(highlightCurrentSchedule, 30000);
+    };
   </script>
 </body>
 </html>
